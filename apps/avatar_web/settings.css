@@ -1,0 +1,160 @@
+#settings {
+  max-width: 1010px;
+  margin: auto;
+  padding: 38px 0 60px;
+}
+#settings[hidden] {
+  display: none;
+}
+#settings > small {
+  color: var(--teal);
+  letter-spacing: 2px;
+  font-size: 11px;
+  font-weight: 700;
+}
+#settings h1 {
+  margin: 6px 0;
+}
+#settings p {
+  color: var(--muted);
+  margin: 6px 0 20px;
+}
+.promptBar,
+.promptActions,
+.engineTabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.promptBar {
+  justify-content: space-between;
+  margin: 26px 0 14px;
+}
+.engineTabs {
+  background: #161d21;
+  border-radius: 12px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  gap: 4px;
+}
+.engineTabs button,
+.promptActions button {
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 8px 18px;
+  color: #b6c2c8;
+}
+.engineTabs button[aria-pressed="true"] {
+  background: #283839;
+  color: var(--teal);
+}
+.engineTabs button.edited:after {
+  content: "";
+  background: #fac682;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+}
+#promptFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.promptCard {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 17px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.promptCard label {
+  font-size: 16px;
+  font-weight: 600;
+}
+.promptCard button,
+#restoreEngine {
+  font-size: 13px;
+  color: var(--teal);
+}
+.promptCard button:enabled:hover,
+#restoreEngine:enabled:hover {
+  text-decoration: underline;
+}
+.promptCard textarea {
+  grid-column: 1/-1;
+  display: block;
+  resize: vertical;
+  width: 100%;
+  min-height: 110px;
+  font: inherit;
+  line-height: 1.55;
+  padding: 12px;
+  background: #101618;
+  color: #e1e9ee;
+  border: 1px solid #344248;
+  border-radius: 9px;
+}
+.promptCard textarea:focus {
+  outline: 1px solid var(--teal);
+}
+.promptCard textarea[aria-invalid="true"] {
+  outline: 1px solid #ff9284;
+}
+.promptCard small {
+  grid-column: 1/-1;
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.promptActions {
+  margin-top: 16px;
+  padding: 12px 0;
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+#promptStatus {
+  flex: 1;
+  color: var(--teal);
+}
+#promptStatus.error {
+  color: #ff9284;
+}
+#discardPrompts {
+  border: 1px solid var(--line);
+}
+#savePrompts {
+  background: var(--teal);
+  color: #0f2421;
+}
+@media (max-width: 760px) {
+  #promptFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #settings {
+    padding-top: 20px;
+  }
+  .promptActions button {
+    flex: 1;
+    padding: 9px 4px;
+    font-size: 13px;
+  }
+  #promptStatus {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 400px) {
+  header nav {
+    gap: 1px;
+    padding: 3px;
+  }
+  header nav a {
+    font-size: 11px;
+    padding-inline: 0;
+  }
+}

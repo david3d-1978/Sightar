@@ -1,0 +1,2075 @@
+{
+  "engine/transformer/models/dense_backbone.py": [
+    "6b555e8195aaa64edc4c56b2385e8642bc29c6455b49bafe419bad3f0067b245",
+    "bea6424e40e339fc6ef3f506aaf5d243b82092f548d34721c58fa9036f5e3ea9",
+    [
+      [
+        98,
+        98,
+        [
+          [
+            75,
+            8,
+            [
+              0,
+              10
+            ],
+            "fram",
+            [
+              12,
+              13
+            ],
+            "_",
+            [
+              14,
+              15
+            ],
+            "um",
+            [
+              15,
+              23
+            ],
+            "fram",
+            [
+              25,
+              26
+            ],
+            "_",
+            [
+              27,
+              28
+            ],
+            "um"
+          ],
+          "        self.default_kv_cache_max_frames = kv_cache_max_frames",
+          "        self.kv_cache_max_frames = kv_cache_max_frames"
+        ]
+      ],
+      [
+        204,
+        204,
+        [
+          "        import os as _os, time as _time",
+          "        _prof = _os.getenv(\"VIDU_PROFILE_EAGER\") == \"1\" and not prefill",
+          "        _prof_state = {\"t\": _time.perf_counter(), \"rows\": []}",
+          "",
+          "        def _mark(*_args, **_kw):",
+          "            pass",
+          "",
+          "        if _prof:",
+          [
+            7,
+            12,
+            [
+              0,
+              12
+            ],
+            " as _torch"
+          ],
+          "",
+          "            def _mark(name):",
+          "                _torch.cuda.synchronize()",
+          "                now = _time.perf_counter()",
+          "                _prof_state[\"rows\"].append((name, (now - _prof_state[\"t\"]) * 1000))",
+          "                _prof_state[\"t\"] = now",
+          ""
+        ]
+      ],
+      [
+        206,
+        206,
+        [
+          "        _mark(\"prepare_caption_audio\")"
+        ]
+      ],
+      [
+        237,
+        237,
+        [
+          "        _mark(\"ropes_and_embeds\")"
+        ]
+      ],
+      [
+        245,
+        245,
+        [
+          "        _mark(\"prepare_conditions\")"
+        ]
+      ],
+      [
+        262,
+        262,
+        [
+          "            _mark(\"noise_and_h2d\")"
+        ]
+      ],
+      [
+        270,
+        270,
+        [
+          "                _mark(f\"denoise_step_{step}\")"
+        ]
+      ],
+      [
+        273,
+        273,
+        [
+          "                _mark(\"clean_sink_pass\")"
+        ]
+      ],
+      [
+        280,
+        280,
+        [
+          "        _mark(\"cache_update\")",
+          "        if _prof:",
+          "            import sys as _sys",
+          "            print(\"EAGER_PROF chunk=%d %s\" % (chunk, _prof_state[\"rows\"]), file=_sys.stderr, flush=True)"
+        ]
+      ],
+      [
+        368,
+        369,
+        [
+          [
+            368,
+            12,
+            [
+              0,
+              101
+            ],
+            ","
+          ],
+          "                              refresh_static=step == len(self.timesteps) - 1)"
+        ]
+      ]
+    ]
+  ],
+  "engine/transformer/models/dense_refiner.py": [
+    "e78f181b7e86a57ace2c9495ac8c706480acb6dfd36a6ee7cb91659efb5be9d0",
+    "884d683061e645edc88b8aa50d56c5a3e19acef0ec2cd4b16a2ec8d17e40058d",
+    [
+      [
+        5,
+        5,
+        [
+          [
+            3,
+            0,
+            [
+              0,
+              7
+            ],
+            [
+              9,
+              11
+            ],
+            "reading"
+          ]
+        ]
+      ],
+      [
+        116,
+        116,
+        [
+          "        self.capture_gate = threading.Event()",
+          [
+            303,
+            8,
+            [
+              0,
+              5
+            ],
+            "captu",
+            [
+              5,
+              7
+            ],
+            "_gate.",
+            [
+              7,
+              12
+            ]
+          ],
+          [
+            298,
+            8,
+            [
+              0,
+              5
+            ],
+            "us",
+            [
+              7,
+              8
+            ],
+            [
+              10,
+              21
+            ],
+            " = True"
+          ]
+        ]
+      ],
+      [
+        177,
+        178,
+        [
+          [
+            298,
+            12,
+            "if ",
+            [
+              0,
+              5
+            ],
+            "us",
+            [
+              7,
+              8
+            ],
+            [
+              10,
+              21
+            ],
+            ":"
+          ],
+          [
+            177,
+            16
+          ],
+          [
+            247,
+            12
+          ],
+          [
+            283,
+            16,
+            [
+              0,
+              51
+            ],
+            ", self.p",
+            [
+              52,
+              54
+            ],
+            "pare_",
+            [
+              57,
+              66
+            ],
+            "(state, audio",
+            [
+              66,
+              67
+            ],
+            ")"
+          ]
+        ]
+      ],
+      [
+        266,
+        275,
+        [
+          "        self.capture_gate.clear()",
+          "        try:",
+          [
+            235,
+            12
+          ],
+          [
+            266,
+            12
+          ],
+          [
+            267,
+            12
+          ],
+          [
+            268,
+            16
+          ],
+          [
+            269,
+            12
+          ],
+          [
+            270,
+            12
+          ],
+          [
+            271,
+            12
+          ],
+          [
+            272,
+            16
+          ],
+          [
+            273,
+            20
+          ],
+          [
+            274,
+            12
+          ]
+        ]
+      ],
+      [
+        276,
+        285,
+        [
+          [
+            276,
+            12
+          ],
+          [
+            277,
+            12
+          ],
+          [
+            278,
+            12
+          ],
+          [
+            279,
+            12
+          ],
+          [
+            280,
+            12
+          ],
+          [
+            281,
+            16
+          ],
+          [
+            282,
+            16
+          ],
+          [
+            283,
+            20
+          ],
+          [
+            284,
+            12
+          ],
+          "        finally:",
+          [
+            303,
+            12,
+            [
+              0,
+              5
+            ],
+            "captu",
+            [
+              5,
+              7
+            ],
+            "_gate.",
+            [
+              7,
+              12
+            ]
+          ]
+        ]
+      ]
+    ]
+  ],
+  "engine/transformer/modules/attention.py": [
+    "696c16f02a1614c149b6cfdeb4761f5e413bc944b4b3c80015c5149d542061fe",
+    "9ca80dbfc036750da4795e0bd074c750f58d578b8300306db1b5c68c015ad4e3",
+    [
+      [
+        4,
+        5,
+        [
+          [
+            4,
+            0,
+            [
+              0,
+              25
+            ],
+            " sageattn,",
+            [
+              25,
+              89
+            ]
+          ]
+        ]
+      ],
+      [
+        8,
+        9,
+        [
+          [
+            8,
+            0,
+            [
+              0,
+              81
+            ],
+            ", attn_mask: Tensor | None = None",
+            [
+              81,
+              93
+            ]
+          ]
+        ]
+      ],
+      [
+        11,
+        11,
+        [
+          "        if attn_mask is not None:",
+          "            return sageattn(",
+          [
+            20,
+            16
+          ],
+          "                quantization_backend=\"triton\", attn_mask=attn_mask,",
+          [
+            22,
+            12
+          ]
+        ]
+      ]
+    ]
+  ],
+  "engine/transformer/modules/dense.py": [
+    "8edae046e5e1d08cacdc5f04311559f0e881b9fc1d010a096e86984966379235",
+    "071716475c08c6e6d00fb84b975665630851cdc4fd457718005b164d54854756",
+    [
+      [
+        6,
+        6,
+        [
+          "import os",
+          "import threading"
+        ]
+      ],
+      [
+        17,
+        17,
+        [
+          "",
+          "",
+          "_PACK_STATE = threading.local()",
+          "",
+          "",
+          "def external_history_copy_enabled():",
+          "    return os.getenv(\"VIDU_PACK_EXTERNAL_HISTORY\") == \"1\" and getattr(_PACK_STATE, \"external_history\", False)",
+          "",
+          "",
+          "def set_external_history_copy(enabled):",
+          "    previous = getattr(_PACK_STATE, \"external_history\", False)",
+          "    _PACK_STATE.external_history = enabled",
+          "    return previous"
+        ]
+      ],
+      [
+        33,
+        33,
+        [
+          "    caption_mask: Tensor | None = None"
+        ]
+      ],
+      [
+        107,
+        107,
+        [
+          "    def copy_packed_history(self, history: list[KV], history_rope, layout=None):",
+          "        \"\"\"Populate the packed static-KV history region outside a CUDA graph.\"\"\"",
+          "        packed = getattr(self, \"_packed_static_kv\", None)",
+          "        if packed is None or not history:",
+          "            return",
+          [
+            163,
+            8
+          ],
+          [
+            164,
+            8
+          ],
+          [
+            155,
+            8
+          ],
+          [
+            165,
+            8
+          ],
+          [
+            166,
+            12
+          ],
+          [
+            219,
+            8,
+            [
+              0,
+              3
+            ],
+            "layou",
+            [
+              4,
+              5
+            ],
+            [
+              8,
+              17
+            ]
+          ],
+          "            reference_tokens = packed.get(\"reference_tokens\", 0)",
+          "            history_tokens = packed.get(\"history_tokens\")",
+          [
+            224,
+            8
+          ],
+          "            reference_tokens, history_tokens = layout",
+          "        if len(hk) != history_tokens:",
+          "            raise RuntimeError(f\"Packed history shape changed: {len(hk)} != {history_tokens}\")",
+          "        packed[\"key\"][reference_tokens:reference_tokens + len(hk)].copy_(hk)",
+          "        packed[\"value\"][reference_tokens:reference_tokens + len(hv)].copy_(hv)",
+          ""
+        ]
+      ],
+      [
+        108,
+        109,
+        [
+          [
+            269,
+            27,
+            [
+              0,
+              39
+            ],
+            ", caption_cache=None, reference_cache=None",
+            [
+              39,
+              41
+            ]
+          ]
+        ]
+      ],
+      [
+        110,
+        113,
+        []
+      ],
+      [
+        114,
+        117,
+        [
+          [
+            219,
+            8,
+            [
+              0,
+              3
+            ],
+            "cap",
+            [
+              4,
+              5
+            ],
+            "ion_c",
+            [
+              5,
+              6
+            ],
+            "ch",
+            [
+              7,
+              17
+            ]
+          ],
+          [
+            110,
+            12
+          ],
+          [
+            111,
+            12
+          ],
+          [
+            183,
+            12
+          ],
+          [
+            187,
+            12
+          ],
+          [
+            115,
+            16
+          ],
+          [
+            116,
+            16
+          ],
+          [
+            224,
+            8
+          ],
+          "            ck, cv = caption_cache"
+        ]
+      ],
+      [
+        148,
+        149,
+        [
+          [
+            148,
+            4,
+            [
+              0,
+              92
+            ],
+            ","
+          ],
+          "                *, refresh_static: bool = True):"
+        ]
+      ],
+      [
+        158,
+        158,
+        [
+          "        if (os.getenv(\"VIDU_PACK_STATIC_KV\") == \"1\" and self.cp_group is None",
+          "                and history and len(k) % 3 == 0):",
+          [
+            158,
+            12,
+            [
+              0,
+              3
+            ],
+            "_part",
+            [
+              3,
+              11
+            ],
+            "_part",
+            [
+              11,
+              21
+            ]
+          ],
+          [
+            159,
+            12
+          ],
+          [
+            160,
+            16,
+            [
+              0,
+              3
+            ],
+            "_part",
+            [
+              3,
+              37
+            ]
+          ],
+          [
+            161,
+            16,
+            [
+              0,
+              5
+            ],
+            "_part",
+            [
+              5,
+              41
+            ]
+          ],
+          "            history_parts = [kv for part in history for kv in (part.key, part.value)]",
+          "            static_sources = [*key_parts, *value_parts, conditions.audio.key, conditions.audio.value,",
+          "                              conditions.caption.key, conditions.caption.value, *history_parts]",
+          "            signature = (k.shape, id(video_rope), id(history_rope),",
+          "                         tuple((id(t), tuple(t.shape)) for t in static_sources))",
+          "            history_tokens = sum(len(part.key) for part in history)",
+          "            total = (len(k) + sum(len(t) for t in key_parts) + history_tokens",
+          [
+            169,
+            21,
+            "+ l",
+            [
+              8,
+              10
+            ],
+            [
+              11,
+              12
+            ],
+            [
+              16,
+              36
+            ],
+            ")",
+            [
+              37,
+              38
+            ],
+            "+ len(",
+            [
+              38,
+              62
+            ]
+          ],
+          "            frame_tokens = len(k) // 3",
+          "            history_frames = history_tokens // frame_tokens",
+          "            max_history_frames = int(os.getenv(\"VIDU_PACK_STATIC_KV_FRAMES\", \"19\"))",
+          "            capacity = total + max(0, max_history_frames - history_frames) * frame_tokens",
+          "            packed = getattr(self, \"_packed_static_kv\", None)",
+          "            if (packed is None or packed[\"capacity\"] < capacity",
+          "                    or packed[\"key\"].shape[1:] != k.shape[1:] or packed[\"key\"].dtype != k.dtype):",
+          "                packed = {",
+          "                    \"capacity\": capacity,",
+          "                    \"key\": torch.empty((capacity, *k.shape[1:]), device=k.device, dtype=k.dtype),",
+          "                    \"value\": torch.empty((capacity, *v.shape[1:]), device=v.device, dtype=v.dtype),",
+          "                    \"signature\": None,",
+          "                    \"sources\": None,",
+          "                }",
+          "                self._packed_static_kv = packed",
+          "            external_history = external_history_copy_enabled()",
+          "            reference_tokens = sum(len(src) for src in key_parts)",
+          "            pos = 0",
+          "            for src in key_parts:",
+          "                if refresh_static:",
+          "                    packed[\"key\"][pos:pos + len(src)].copy_(src)",
+          "                pos += len(src)",
+          "            if not external_history:",
+          [
+            163,
+            16
+          ],
+          [
+            164,
+            16
+          ],
+          [
+            165,
+            16
+          ],
+          [
+            166,
+            20
+          ],
+          "                if refresh_static:",
+          "                    packed[\"key\"][pos:pos + len(hk)].copy_(hk)",
+          "                    packed[\"value\"][pos:pos + len(hv)].copy_(hv)",
+          "            pos += history_tokens",
+          "            cur_pos = pos",
+          "            pos += len(k)",
+          "            tail = pos",
+          [
+            169,
+            12,
+            "for ",
+            [
+              3,
+              4
+            ],
+            "rc i",
+            [
+              9,
+              10
+            ],
+            " ",
+            [
+              11,
+              12
+            ],
+            [
+              16,
+              61
+            ],
+            ":"
+          ],
+          "                if refresh_static:",
+          "                    packed[\"key\"][tail:tail + len(src)].copy_(src)",
+          "                tail += len(src)",
+          "            pos = 0",
+          "            for src in value_parts:",
+          "                if refresh_static:",
+          "                    packed[\"value\"][pos:pos + len(src)].copy_(src)",
+          "                pos += len(src)",
+          "            pos = reference_tokens + history_tokens",
+          "            tail = pos + len(v)",
+          [
+            170,
+            12,
+            "for ",
+            [
+              5,
+              6
+            ],
+            "rc i",
+            [
+              11,
+              12
+            ],
+            " ",
+            [
+              13,
+              14
+            ],
+            [
+              18,
+              67
+            ],
+            ":"
+          ],
+          "                if refresh_static:",
+          "                    packed[\"value\"][tail:tail + len(src)].copy_(src)",
+          "                tail += len(src)",
+          "            packed.update(signature=signature, total=total, cur_pos=cur_pos,",
+          "                          sources=tuple(static_sources), reference_tokens=reference_tokens,",
+          "                          history_tokens=history_tokens)",
+          "            cur_pos, total = packed[\"cur_pos\"], packed[\"total\"]",
+          "            packed[\"key\"][cur_pos:cur_pos + len(k)].copy_(k)",
+          "            packed[\"value\"][cur_pos:cur_pos + len(v)].copy_(v)",
+          [
+            115,
+            12,
+            [
+              0,
+              21
+            ],
+            [
+              22,
+              31
+            ],
+            "pa",
+            [
+              31,
+              33
+            ],
+            "ed[\"key\"][:total]",
+            [
+              33,
+              41
+            ],
+            "pa",
+            [
+              41,
+              42
+            ],
+            "ked[\"",
+            [
+              42,
+              43
+            ],
+            "alue\"][:total]",
+            [
+              43,
+              49
+            ],
+            ","
+          ],
+          "                                 attn_mask=conditions.caption_mask)[0]",
+          [
+            172,
+            12
+          ],
+          ""
+        ]
+      ],
+      [
+        171,
+        172,
+        [
+          [
+            171,
+            8,
+            [
+              0,
+              76
+            ],
+            ","
+          ],
+          "                             attn_mask=conditions.caption_mask)[0]"
+        ]
+      ],
+      [
+        269,
+        270,
+        [
+          [
+            269,
+            27,
+            [
+              0,
+              39
+            ],
+            ", caption_cache=None, reference_cache=None",
+            [
+              39,
+              41
+            ]
+          ]
+        ]
+      ],
+      [
+        279,
+        279,
+        [
+          "            None if caption_cache is None else caption_cache[1],",
+          "            None if reference_cache is None else reference_cache[1],"
+        ]
+      ],
+      [
+        281,
+        283,
+        [
+          [
+            159,
+            12,
+            [
+              0,
+              4
+            ],
+            "ap",
+            [
+              8,
+              12
+            ],
+            "_",
+            [
+              21,
+              22
+            ],
+            "ach",
+            [
+              22,
+              36
+            ]
+          ],
+          [
+            52,
+            16,
+            [
+              0,
+              11
+            ],
+            [
+              16,
+              22
+            ],
+            "_cache[0]"
+          ],
+          [
+            224,
+            12
+          ],
+          [
+            306,
+            16
+          ],
+          [
+            307,
+            16
+          ]
+        ]
+      ],
+      [
+        286,
+        288,
+        [
+          [
+            285,
+            12,
+            [
+              0,
+              11
+            ],
+            "e_cach",
+            [
+              11,
+              25
+            ]
+          ],
+          "                reference = reference_cache[0]",
+          [
+            224,
+            12
+          ],
+          [
+            303,
+            16
+          ],
+          [
+            304,
+            16
+          ]
+        ]
+      ],
+      [
+        290,
+        291,
+        [
+          [
+            290,
+            4,
+            [
+              0,
+              81
+            ],
+            ", *, refresh_static: bool = True",
+            [
+              81,
+              83
+            ]
+          ]
+        ]
+      ],
+      [
+        292,
+        293,
+        [
+          [
+            292,
+            8,
+            [
+              0,
+              106
+            ],
+            ","
+          ],
+          "                                           refresh_static=refresh_static)"
+        ]
+      ]
+    ]
+  ],
+  "engine/transformer/triton_ops/refiner_affine.py": [
+    "621473e8a6ad775c4540a40b3501330a1baa163315cf30921ddd9a707529b82e",
+    "f4dd2a44ff3a2af4f534049de5e5805d6e0e79831cbcc8b42a47f5dd4e134633",
+    [
+      [
+        52,
+        52,
+        [
+          "    devices = [f\"x={x.device}\", f\"modulation={modulation.device}\"]",
+          "    if residual is not None:",
+          "        devices.append(f\"residual={residual.device}\")",
+          "    if selector is not None:",
+          "        devices.append(f\"selector={selector.device}\")",
+          "    if not x.is_cuda or any(item.split(\"=\", 1)[1].startswith(\"cpu\") for item in devices):",
+          "        raise ValueError(\"refiner_affine device mismatch: \" + \", \".join(devices))"
+        ]
+      ]
+    ]
+  ],
+  "engine/transformer/triton_ops/rope.py": [
+    "4a5251872086c642222c90c9b26612eda29199ea3d4d9c0ff3dcb32032183c8e",
+    "1d98ed483a62d2b1ac9947f38b4de9b64096d4b9e7c14eee850a951f2ab01d54",
+    [
+      [
+        182,
+        183,
+        [
+          [
+            182,
+            4,
+            [
+              0,
+              40
+            ],
+            " output: Tensor | None = None,"
+          ]
+        ]
+      ],
+      [
+        198,
+        199,
+        [
+          "    if output is None:",
+          [
+            198,
+            8
+          ],
+          [
+            198,
+            4,
+            "elif ",
+            [
+              0,
+              6
+            ],
+            ".shape",
+            [
+              6,
+              7
+            ],
+            "!",
+            [
+              7,
+              9
+            ],
+            [
+              21,
+              28
+            ],
+            [
+              29,
+              30
+            ],
+            "or output.",
+            [
+              30,
+              36
+            ],
+            " !",
+            [
+              36,
+              37
+            ],
+            " ",
+            [
+              37,
+              45
+            ],
+            [
+              46,
+              47
+            ],
+            "or output.",
+            [
+              47,
+              52
+            ],
+            " !",
+            [
+              52,
+              53
+            ],
+            " (",
+            [
+              53,
+              77
+            ],
+            ":"
+          ],
+          [
+            197,
+            8,
+            [
+              0,
+              23
+            ],
+            "ou",
+            [
+              23,
+              24
+            ],
+            [
+              36,
+              45
+            ],
+            "match the input ",
+            [
+              45,
+              48
+            ],
+            "p",
+            [
+              49,
+              50
+            ],
+            ",",
+            [
+              52,
+              59
+            ],
+            " and dtype",
+            [
+              59,
+              61
+            ]
+          ]
+        ]
+      ]
+    ]
+  ],
+  "engine/video_vae/wvae/wan2_2.py": [
+    "5a46a70c45b54ebde6afce145949005c8e7555aeab0752c7c668969cb3f92179",
+    "97dc670dbae33cc6dd45925854c90e9fec6af18fb18a986074e895e551219455",
+    [
+      [
+        6,
+        6,
+        [
+          "import os"
+        ]
+      ],
+      [
+        61,
+        61,
+        [
+          "        if os.getenv(\"VIDU_VAE_NATIVE_CONV_PADDING\") == \"1\":",
+          "            if padding[4]:",
+          [
+            326,
+            16,
+            "x = F.",
+            [
+              0,
+              3
+            ],
+            "(x,",
+            [
+              5,
+              22
+            ],
+            "ding[4]",
+            [
+              24,
+              28
+            ],
+            ")"
+          ],
+          [
+            681,
+            12,
+            [
+              0,
+              7
+            ],
+            "F.",
+            [
+              7,
+              9
+            ],
+            [
+              10,
+              11
+            ],
+            "v3d("
+          ],
+          [
+            923,
+            16
+          ],
+          "                self.weight,",
+          "                self.bias,",
+          "                self.stride,",
+          [
+            54,
+            16,
+            "(0",
+            [
+              15,
+              17
+            ],
+            [
+              18,
+              54
+            ]
+          ],
+          "                self.dilation,",
+          "                self.groups,",
+          [
+            2022,
+            12
+          ]
+        ]
+      ],
+      [
+        64,
+        64,
+        [
+          "",
+          "",
+          "def _causal_conv_cached(conv, x, feat_cache, idx, feat_idx):",
+          [
+            668,
+            4,
+            "cache",
+            [
+              1,
+              3
+            ],
+            [
+              12,
+              28
+            ]
+          ],
+          "    use_fixed = os.getenv(\"VIDU_VAE_FIXED_TEMPORAL_CACHE\") == \"1\"",
+          "    if (use_fixed and torch.is_tensor(cache) and cache.shape[2] == CACHE_T",
+          "            and cache.device == x.device and cache.dtype == x.dtype",
+          "            and cache.shape[0] == x.shape[0] and cache.shape[1] == x.shape[1]",
+          "            and cache.shape[3:] == x.shape[3:]):",
+          "        source = x",
+          "        out = conv(x, cache)",
+          [
+            1392,
+            8,
+            [
+              0,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            "ource",
+            [
+              5,
+              15
+            ],
+            ">",
+            [
+              16,
+              18
+            ],
+            "CACHE_T",
+            [
+              20,
+              21
+            ]
+          ],
+          [
+            659,
+            12,
+            [
+              0,
+              5
+            ],
+            ".copy",
+            [
+              5,
+              6
+            ],
+            "(source",
+            [
+              11,
+              34
+            ],
+            [
+              41,
+              42
+            ]
+          ],
+          [
+            2160,
+            8
+          ],
+          "            cache[:, :, 0].copy_(cache[:, :, 1])",
+          "            cache[:, :, 1].copy_(source[:, :, 0])",
+          [
+            670,
+            8
+          ],
+          [
+            1458,
+            8
+          ],
+          [
+            659,
+            4
+          ],
+          [
+            660,
+            4,
+            [
+              0,
+              22
+            ],
+            "CACHE_T",
+            [
+              23,
+              28
+            ],
+            [
+              33,
+              38
+            ],
+            [
+              43,
+              56
+            ]
+          ],
+          [
+            661,
+            8
+          ],
+          [
+            1105,
+            12
+          ],
+          [
+            663,
+            16,
+            [
+              5,
+              10
+            ],
+            [
+              15,
+              64
+            ]
+          ],
+          [
+            664,
+            16
+          ],
+          [
+            1154,
+            12
+          ],
+          [
+            666,
+            12
+          ],
+          [
+            2022,
+            8
+          ],
+          "    out = conv(x, cache)",
+          [
+            669,
+            4
+          ],
+          [
+            670,
+            4
+          ],
+          [
+            1458,
+            4
+          ]
+        ]
+      ],
+      [
+        88,
+        88,
+        [
+          "        if os.getenv(\"VIDU_VAE_BFLOAT16_UPSAMPLE\") == \"1\":",
+          [
+            63,
+            12
+          ]
+        ]
+      ],
+      [
+        133,
+        149,
+        [
+          [
+            668,
+            20,
+            "cache",
+            [
+              1,
+              3
+            ],
+            [
+              12,
+              28
+            ]
+          ],
+          "                    use_fixed = os.getenv(\"VIDU_VAE_FIXED_TEMPORAL_CACHE\") == \"1\"",
+          "                    if (use_fixed and torch.is_tensor(cache) and cache.shape[2] == CACHE_T",
+          "                            and cache.device == x.device and cache.dtype == x.dtype",
+          "                            and cache.shape[0] == x.shape[0] and cache.shape[1] == x.shape[1]",
+          "                            and cache.shape[3:] == x.shape[3:]):",
+          "                        source = x",
+          [
+            148,
+            24,
+            [
+              0,
+              20
+            ],
+            ", cache",
+            [
+              20,
+              21
+            ]
+          ],
+          [
+            1392,
+            24,
+            [
+              0,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            "ource",
+            [
+              5,
+              15
+            ],
+            ">",
+            [
+              16,
+              18
+            ],
+            "CACHE_T",
+            [
+              20,
+              21
+            ]
+          ],
+          [
+            659,
+            28,
+            [
+              0,
+              5
+            ],
+            ".copy",
+            [
+              5,
+              6
+            ],
+            "(source",
+            [
+              11,
+              34
+            ],
+            [
+              41,
+              42
+            ]
+          ],
+          [
+            2160,
+            24
+          ],
+          "                            cache[:, :, 0].copy_(cache[:, :, 1])",
+          "                            cache[:, :, 1].copy_(source[:, :, 0])"
+        ]
+      ],
+      [
+        150,
+        152,
+        [
+          [
+            659,
+            24
+          ],
+          [
+            134,
+            24
+          ],
+          [
+            661,
+            28
+          ],
+          [
+            1105,
+            32
+          ],
+          [
+            663,
+            36
+          ],
+          [
+            664,
+            36
+          ],
+          [
+            1154,
+            32
+          ],
+          [
+            666,
+            32
+          ],
+          [
+            2022,
+            28
+          ],
+          [
+            142,
+            24
+          ],
+          [
+            661,
+            28
+          ],
+          [
+            144,
+            32
+          ],
+          [
+            666,
+            32
+          ],
+          [
+            2022,
+            28
+          ],
+          [
+            147,
+            24
+          ],
+          [
+            148,
+            28
+          ],
+          [
+            2160,
+            24
+          ],
+          [
+            150,
+            28
+          ],
+          [
+            669,
+            24
+          ]
+        ]
+      ],
+      [
+        218,
+        231,
+        [
+          [
+            652,
+            16,
+            [
+              0,
+              4
+            ],
+            "_causal_conv_cached(",
+            [
+              4,
+              9
+            ],
+            ", ",
+            [
+              10,
+              33
+            ],
+            "[0]",
+            [
+              33,
+              36
+            ],
+            "ea",
+            [
+              39,
+              41
+            ],
+            "idx",
+            [
+              46,
+              47
+            ]
+          ]
+        ]
+      ],
+      [
+        428,
+        429,
+        [
+          "        x_copy = x if os.getenv(\"VIDU_VAE_SKIP_RESIDUAL_CLONE\") == \"1\" else x.clone()"
+        ]
+      ],
+      [
+        461,
+        462,
+        [
+          "        x_main = x if os.getenv(\"VIDU_VAE_SKIP_RESIDUAL_CLONE\") == \"1\" else x.clone()"
+        ]
+      ],
+      [
+        527,
+        540,
+        [
+          "            x = _causal_conv_cached(self.conv1, x, feat_cache, feat_idx[0], feat_idx)"
+        ]
+      ],
+      [
+        557,
+        570,
+        [
+          [
+            652,
+            16,
+            [
+              0,
+              4
+            ],
+            "_causal_conv_cached(",
+            [
+              4,
+              9
+            ],
+            ", ",
+            [
+              10,
+              33
+            ],
+            "[0]",
+            [
+              33,
+              36
+            ],
+            "ea",
+            [
+              39,
+              41
+            ],
+            "idx",
+            [
+              46,
+              47
+            ]
+          ]
+        ]
+      ],
+      [
+        628,
+        641,
+        [
+          "            x = _causal_conv_cached(self.conv1, x, feat_cache, feat_idx[0], feat_idx)"
+        ]
+      ],
+      [
+        658,
+        671,
+        [
+          [
+            652,
+            16,
+            [
+              0,
+              4
+            ],
+            "_causal_conv_cached(",
+            [
+              4,
+              9
+            ],
+            ", ",
+            [
+              10,
+              33
+            ],
+            "[0]",
+            [
+              33,
+              36
+            ],
+            "ea",
+            [
+              39,
+              41
+            ],
+            "idx",
+            [
+              46,
+              47
+            ]
+          ]
+        ]
+      ],
+      [
+        862,
+        863,
+        [
+          [
+            1777,
+            8,
+            [
+              2,
+              7
+            ],
+            "_index",
+            [
+              7,
+              11
+            ]
+          ],
+          [
+            883,
+            8,
+            "if ",
+            [
+              0,
+              24
+            ],
+            ":"
+          ]
+        ]
+      ],
+      [
+        864,
+        865,
+        []
+      ],
+      [
+        866,
+        867,
+        [
+          [
+            761,
+            16,
+            [
+              0,
+              8
+            ],
+            "0",
+            [
+              8,
+              18
+            ]
+          ]
+        ]
+      ],
+      [
+        869,
+        870,
+        [
+          [
+            797,
+            16
+          ]
+        ]
+      ],
+      [
+        871,
+        876,
+        [
+          [
+            872,
+            12
+          ],
+          [
+            873,
+            12
+          ],
+          [
+            874,
+            16
+          ],
+          [
+            875,
+            16
+          ]
+        ]
+      ],
+      [
+        877,
+        878,
+        [
+          "            start_index = 1",
+          "        remaining = x.shape[2] - start_index",
+          "        if os.getenv(\"VIDU_VAE_CHUNK_DECODE\") == \"1\" and remaining > 1:",
+          [
+            863,
+            12
+          ],
+          [
+            876,
+            12,
+            [
+              0,
+              18
+            ],
+            "self.dec",
+            [
+              18,
+              19
+            ],
+            "der("
+          ],
+          [
+            761,
+            16,
+            [
+              0,
+              8
+            ],
+            "start_index",
+            [
+              8,
+              9
+            ],
+            [
+              10,
+              18
+            ]
+          ],
+          [
+            867,
+            16
+          ],
+          [
+            868,
+            16
+          ],
+          [
+            797,
+            16,
+            [
+              0,
+              12
+            ],
+            "Fals",
+            [
+              15,
+              17
+            ]
+          ],
+          "            ))",
+          [
+            2160,
+            8
+          ],
+          [
+            862,
+            12,
+            [
+              0,
+              15
+            ],
+            "start_index, ",
+            [
+              15,
+              27
+            ]
+          ],
+          [
+            863,
+            16
+          ],
+          [
+            865,
+            16
+          ],
+          [
+            866,
+            20
+          ],
+          [
+            867,
+            20
+          ],
+          [
+            868,
+            20
+          ],
+          [
+            797,
+            20,
+            [
+              0,
+              12
+            ],
+            "Fals",
+            [
+              15,
+              17
+            ]
+          ],
+          [
+            2022,
+            16
+          ],
+          [
+            876,
+            16
+          ],
+          "        combined = chunk_outs[0] if len(chunk_outs) == 1 else torch.cat(chunk_outs, dim=2)",
+          [
+            806,
+            8,
+            "ret",
+            [
+              1,
+              2
+            ],
+            "rn",
+            [
+              5,
+              17
+            ],
+            "c",
+            [
+              17,
+              18
+            ],
+            "mbined",
+            [
+              20,
+              35
+            ]
+          ]
+        ]
+      ],
+      [
+        2045,
+        2046,
+        [
+          "                model_input = z_chunk.unsqueeze(0)",
+          "                if os.getenv(\"VIDU_VAE_CHANNELS_LAST\") == \"1\":",
+          "                    model_input = model_input.contiguous(memory_format=torch.channels_last_3d)",
+          [
+            2072,
+            16,
+            [
+              0,
+              43
+            ],
+            "model_inp",
+            [
+              46,
+              47
+            ],
+            "t",
+            [
+              58,
+              112
+            ]
+          ]
+        ]
+      ],
+      [
+        2047,
+        2047,
+        [
+          "        if os.getenv(\"VIDU_VAE_FUSED_FINALIZE\") == \"1\":",
+          [
+            2048,
+            12,
+            [
+              0,
+              7
+            ],
+            "(",
+            [
+              7,
+              44
+            ]
+          ],
+          "                    .to(dtype=torch.float32, memory_format=torch.contiguous_format)",
+          [
+            1379,
+            20,
+            [
+              8,
+              22
+            ],
+            ")"
+          ]
+        ]
+      ]
+    ]
+  ]
+}

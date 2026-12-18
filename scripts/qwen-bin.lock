@@ -1,0 +1,23 @@
+{
+  "ggml-vulkan.dll": "304e8d8c0f1074c2c0805f689194d27d177567ad59b6fee7a1f591910c2457f9",
+  "ggml-cpu-skylakex.dll": "045682eeecb8235eb1fbc9e0e748ce898b3364042b92c3e9b7b649301904140a",
+  "mtmd.dll": "976f9b4be7a8cd75d418924ed89f96ab318d6bf67df278f4eee27ac3eee827ba",
+  "ggml-cpu-haswell.dll": "9f51af18f44ca9c9cac58f34093826d2e0627b52488f45e7902adac12d682c02",
+  "ggml-cpu-sandybridge.dll": "9688a12931bddd52575d8b1befa27548851cdfe71149e7c5255ee79f790a9b88",
+  "ggml-cpu-x64.dll": "15146a1f679386908128f32bc4a5a9ef0a267a1b28550f1c060feedc429e27a6",
+  "ggml-cpu-ivybridge.dll": "c6ccd61e90f87ea7cacee6d7520320ae3d1b8c29aafb75d47acb169fbed54914",
+  "ggml-cpu-cannonlake.dll": "6da95c55bdb035739a01fa690b7ed7fd81c5d7ea4789a27c9ad01be685027c21",
+  "ggml.dll": "c092016740e04f33c8eb48feea6b170710c60721798f6a03f77800cffbd74fe3",
+  "ggml-cpu-piledriver.dll": "25cf73251b6fbbf78b6d4afd080b9f21e5cf19a9aeac29ace2f0f2fba2e4571d",
+  "ggml-cpu-alderlake.dll": "7f12ca3a1982aac81434aa660de7e543e2510327192115c617904a14c0f32a5d",
+  "ggml-cpu-zen4.dll": "a06322bbb19baa1cde42a2b5cf12c23c2b192a9d1fe4c36c9e34b7877bf5f161",
+  "ggml-cpu-icelake.dll": "c81158aae9d43fccb5d0792051d75f3f34fa4411b5356ea24b7b16d669003361",
+  "libomp140.x86_64.dll": "9ab1cb787e52b2a36133899c01c1db1f876067d1471cd224ead85f40a8152b99",
+  "ggml-cpu-cascadelake.dll": "02dce9df8e2b131024a5a271b20f1638aaa366a0487b190aba8fec2c02c8ea9a",
+  "ggml-base.dll": "29bd7d1058701d5f595eac3d52cd0445e42ecff2361d3d2bcf5019eab158e334",
+  "ggml-cpu-sapphirerapids.dll": "924a6a8cc39534faa487a021de125921dfad24a8a904a5de8d7dd21632f6fa7e",
+  "ggml-cpu-sse42.dll": "f899c18f5ab81dab3e95fa09903ba757a137657306c8aedbf47a81b98ee0713d",
+  "ggml-cpu-cooperlake.dll": "d86360c6c9990c8f883d30962c10133f45d2db376dec6468b36c9e0ed2315755",
+  "llama.dll": "4e72e8be0d250d65efdeaa997c6c13d9f97d6728b529e7c11a27d8f8758dafc3",
+  "ggml-rpc.dll": "4fddf291d0a781ac2d2c317f078017716275c61f7fb005bf125d8aa30e6a07f7"
+}

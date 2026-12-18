@@ -1,0 +1,112 @@
+{
+  "loccraft/diffusion_models/vidu_s3_avatar_mini_backbone_nvfp4.safetensors": [
+    "locraftapp/vidu-s3-avatar-mini-int4/resolve/30d223fc2caafceb1785193a38465d8ca0ea8bad/diffusion_models/vidu_s3_avatar_mini_backbone_nvfp4.safetensors",
+    8005187620,
+    "d8c28fc17ed8b947d0a98d4adf42465cf226f439a08008ae8f94eb92f77d2b0d"
+  ],
+  "loccraft/diffusion_models/vidu_s3_avatar_refiner_nvfp4.safetensors": [
+    "locraftapp/vidu-s3-avatar-mini-int4/resolve/30d223fc2caafceb1785193a38465d8ca0ea8bad/diffusion_models/vidu_s3_avatar_refiner_nvfp4.safetensors",
+    5553287278,
+    "f5535033fadbab47af3f9170f0891d5004a12aa82b71d92aa5cdce0d7cf7e1db"
+  ],
+  "loccraft/text_encoders/vidu_s3_t5gemma_9b_int4/chat_template.jinja": [
+    "locraftapp/vidu-s3-avatar-mini-int4/resolve/30d223fc2caafceb1785193a38465d8ca0ea8bad/text_encoders/vidu_s3_t5gemma_9b_int4/chat_template.jinja",
+    577,
+    "f278a366f2a229b3f0612a5772d089af6c3a8c40"
+  ],
+  "loccraft/text_encoders/vidu_s3_t5gemma_9b_int4/config.json": [
+    "locraftapp/vidu-s3-avatar-mini-int4/resolve/30d223fc2caafceb1785193a38465d8ca0ea8bad/text_encoders/vidu_s3_t5gemma_9b_int4/config.json",
+    4128,
+    "38d666bbbaf1e353670fcde3e551d70ed553dd60"
+  ],
+  "loccraft/text_encoders/vidu_s3_t5gemma_9b_int4/encoder-int4.json": [
+    "locraftapp/vidu-s3-avatar-mini-int4/resolve/30d223fc2caafceb1785193a38465d8ca0ea8bad/text_encoders/vidu_s3_t5gemma_9b_int4/encoder-int4.json",
+    176,
+    "37e77f2124d607878df179f6eed24f87d92128f1"
+  ],
+  "loccraft/text_encoders/vidu_s3_t5gemma_9b_int4/model.safetensors.index.json": [
+    "locraftapp/vidu-s3-avatar-mini-int4/resolve/30d223fc2caafceb1785193a38465d8ca0ea8bad/text_encoders/vidu_s3_t5gemma_9b_int4/model.safetensors.index.json",
+    62717,
+    "5bb6fe3071c9086a68777796e35c08367ab3c977"
+  ],
+  "loccraft/text_encoders/vidu_s3_t5gemma_9b_int4/special_tokens_map.json": [
+    "locraftapp/vidu-s3-avatar-mini-int4/resolve/30d223fc2caafceb1785193a38465d8ca0ea8bad/text_encoders/vidu_s3_t5gemma_9b_int4/special_tokens_map.json",
+    636,
+    "8d6368f7e735fbe4781bf6e956b7c6ad0586df80"
+  ],
+  "loccraft/text_encoders/vidu_s3_t5gemma_9b_int4/tokenizer.json": [
+    "locraftapp/vidu-s3-avatar-mini-int4/resolve/30d223fc2caafceb1785193a38465d8ca0ea8bad/text_encoders/vidu_s3_t5gemma_9b_int4/tokenizer.json",
+    34362429,
+    "7794135caa3ea73918949c902a781cc61dab674a4b59c17d85931c77c1114cbd"
+  ],
+  "loccraft/text_encoders/vidu_s3_t5gemma_9b_int4/tokenizer.model": [
+    "locraftapp/vidu-s3-avatar-mini-int4/resolve/30d223fc2caafceb1785193a38465d8ca0ea8bad/text_encoders/vidu_s3_t5gemma_9b_int4/tokenizer.model",
+    4241003,
+    "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2"
+  ],
+  "loccraft/text_encoders/vidu_s3_t5gemma_9b_int4/tokenizer_config.json": [
+    "locraftapp/vidu-s3-avatar-mini-int4/resolve/30d223fc2caafceb1785193a38465d8ca0ea8bad/text_encoders/vidu_s3_t5gemma_9b_int4/tokenizer_config.json",
+    46437,
+    "4d625a54ce31c6629f25dadcc7d878e771b40ef7"
+  ],
+  "loccraft/text_encoders/vidu_s3_t5gemma_9b_int4/vidu_s3_t5gemma_9b_int4.safetensors": [
+    "locraftapp/vidu-s3-avatar-mini-int4/resolve/30d223fc2caafceb1785193a38465d8ca0ea8bad/text_encoders/vidu_s3_t5gemma_9b_int4/vidu_s3_t5gemma_9b_int4.safetensors",
+    6128158608,
+    "1014ea2dea70a69ba11c3d7d53022615d673e13b6d357505b041ba5d4df336fb"
+  ],
+  "loccraft/vae/vidu_s3_wan22_encoder_bf16.safetensors": [
+    "locraftapp/vidu-s3-avatar-mini-int4/resolve/30d223fc2caafceb1785193a38465d8ca0ea8bad/vae/vidu_s3_wan22_encoder_bf16.safetensors",
+    299284456,
+    "444aa982cc2c2818ba806ccd561b08ad6506287cd99da7da8a4a3fa16505e026"
+  ],
+  "audio_vae/config.json": [
+    "GensPI/Vidu-S3/resolve/5d05d01b66e3b75620781a2152bafa1824c0dd00/audio_vae/config.json",
+    2160,
+    "a9f55d556772673cf9d74aae6790f9e4212654b5"
+  ],
+  "audio_vae/model.safetensors": [
+    "GensPI/Vidu-S3/resolve/5d05d01b66e3b75620781a2152bafa1824c0dd00/audio_vae/model.safetensors",
+    522284624,
+    "f65e789d3af60900cdba691495afaf7fd1d9cabe5048095e341c353220385cc7"
+  ],
+  "avatar-mini/backbone/quantized/config.json": [
+    "GensPI/Vidu-S3/resolve/5d05d01b66e3b75620781a2152bafa1824c0dd00/avatar-mini/backbone/quantized/config.json",
+    344,
+    "a04691e109e5b754bfa48d6ee696a531bc45a13a"
+  ],
+  "avatar-mini/backbone/quantized/export_manifest.json": [
+    "GensPI/Vidu-S3/resolve/5d05d01b66e3b75620781a2152bafa1824c0dd00/avatar-mini/backbone/quantized/export_manifest.json",
+    953,
+    "ac26e65db163f5e21c8b4a6a20e0eddd5c9bc533"
+  ],
+  "lightvae/decoder.safetensors": [
+    "GensPI/Vidu-S3/resolve/5d05d01b66e3b75620781a2152bafa1824c0dd00/lightvae/decoder.safetensors",
+    279772064,
+    "83108f552805ea308633aab5c11d3c8a675452f35e3da1d6e410405ed04a88ec"
+  ],
+  "refiner/avatar/quantized/config.json": [
+    "GensPI/Vidu-S3/resolve/5d05d01b66e3b75620781a2152bafa1824c0dd00/refiner/avatar/quantized/config.json",
+    295,
+    "e92f929d3ce560c328b8ab9d4b6df62e2045918e"
+  ],
+  "refiner/avatar/quantized/export_manifest.json": [
+    "GensPI/Vidu-S3/resolve/5d05d01b66e3b75620781a2152bafa1824c0dd00/refiner/avatar/quantized/export_manifest.json",
+    342,
+    "96be6c3ae33eba2de64f764b65f0b0df327d3d73"
+  ],
+  "local/wav2vec/config.json": [
+    "facebook/wav2vec2-base-960h/resolve/22aad52d435eb6dbaf354bdad9b0da84ce7d6156/config.json",
+    1596,
+    "8ca9cc7496e145e37d09cec17d0c3bf9b8523c8e"
+  ],
+  "local/wav2vec/model.safetensors": [
+    "facebook/wav2vec2-base-960h/resolve/22aad52d435eb6dbaf354bdad9b0da84ce7d6156/model.safetensors",
+    377607901,
+    "8aa76ab2243c81747a1f832954586bc566090c83a0ac167df6f31f0fa917d74a"
+  ],
+  "local/wav2vec/preprocessor_config.json": [
+    "facebook/wav2vec2-base-960h/resolve/22aad52d435eb6dbaf354bdad9b0da84ce7d6156/preprocessor_config.json",
+    159,
+    "3f24dc078fcba55ee1d417a413847ead40c093a3"
+  ]
+}

@@ -1,0 +1,721 @@
+diff --git a/qwen3_tts_gguf/inference/engine.py b/qwen3_tts_gguf/inference/engine.py
+index a40a214..91dadfd 100644
+--- a/qwen3_tts_gguf/inference/engine.py
++++ b/qwen3_tts_gguf/inference/engine.py
+@@ -24,7 +24,8 @@ class TTSEngine:
+         
+         t_start = time.time()
+         self.ready = False
+-        self.model_dir = Path(model_dir)
++        self.project_root = Path.cwd()
++        self.model_dir = self.project_root / model_dir
+         self.chunk_size = chunk_size
+         
+         # 路径定义 (全线使用 Path 对象)
+@@ -73,7 +74,7 @@ class TTSEngine:
+             if verbose: print(f"🧠 [Engine] GGUF 推理后端就绪 (耗时: {time.time()-t_gguf:.2f}s)")
+             
+             # 5. 最后同步阻塞等待解码器信号
+-            is_decoder_ready = self.decoder.wait_until_ready(timeout=10)
++            is_decoder_ready = self.decoder.wait_until_ready(timeout=30)
+             if not is_decoder_ready:
+                 logger.warning("⚠️ [Engine] 解码器就绪超时，渲染功能将不可用。")
+                 self.ready = False
+@@ -97,10 +98,14 @@ class TTSEngine:
+         """初始化 GGUF 模型（仅加载模型，不创建 Context）"""
+         logger.info("[Engine] 正在加载 GGUF 模型...")
+         
++        # 转换相对路径以便 FFI 库能正确识别 (posix 风格字符串)
++        t_path = self.paths["talker_gguf"].relative_to(self.project_root).as_posix()
++        p_path = self.paths["predictor_gguf"].relative_to(self.project_root).as_posix()
++        
+         try:
+             # 使用新的 LlamaModel 类
+-            self.talker_model = llama.LlamaModel(self.paths["talker_gguf"], n_gpu_layers=-1)
+-            self.predictor_model = llama.LlamaModel(self.paths["predictor_gguf"], n_gpu_layers=-1)
++            self.talker_model = llama.LlamaModel(t_path, n_gpu_layers=-1)
++            self.predictor_model = llama.LlamaModel(p_path, n_gpu_layers=-1)
+             
+             logger.info("✅ [Engine] GGUF 模型加载完成。")
+         except Exception as e:
+diff --git a/qwen3_tts_gguf/inference/proxy.py b/qwen3_tts_gguf/inference/proxy.py
+index c5bd9d6..4e0f56a 100644
+--- a/qwen3_tts_gguf/inference/proxy.py
++++ b/qwen3_tts_gguf/inference/proxy.py
+@@ -2,6 +2,7 @@
+ proxy.py - 解码器多进程代理
+ 分离自 decoder.py，负责主进程与 Worker 之间的协议通信。
+ """
++
+ import multiprocessing as mp
+ import atexit
+ import threading
+@@ -11,52 +12,71 @@ import numpy as np
+ from typing import Optional, Union
+ from .schema.result import TTSResult, DecodeResult
+ 
+-from .schema.protocol import DecodeRequest, DecoderResponse, SpeakerRequest, SpeakerResponse
++from .schema.protocol import (
++    DecodeRequest,
++    DecoderResponse,
++    SpeakerRequest,
++    SpeakerResponse,
++)
++
+ 
+ class DecoderProxy:
+     """
+     解码器多进程代理 (DecoderProxy)。
+-    
++
+     它负责在独立进程中拉起 DecoderWorker 和 SpeakerWorker，
+     并提供线程安全的任务队列接口。
+     """
+-    def __init__(self, onnx_path: str, onnx_provider: str = 'CPU', chunk_size: int = 12):
++
++    def __init__(
++        self, onnx_path: str, onnx_provider: str = "CPU", chunk_size: int = 12
++    ):
+         self.onnx_path = onnx_path
+         self.onnx_provider = onnx_provider
+         self.chunk_size = chunk_size
+-        
++
+         # 任务控制
+         self.task_counter = 0
+         self.active_task_id = 0
+-        
++
+         # 通讯队列
+-        self.codes_q = mp.Queue()     # 主 -> Decoder (DecodeRequest)
+-        self.result_q = mp.Queue()    # Decoder/Speaker -> Proxy (DecoderResponse / SpeakerResponse)
+-        self.play_q = mp.Queue()      # Proxy -> Playback (SpeakerRequest)
+-        
++        self.codes_q = mp.Queue()  # 主 -> Decoder (DecodeRequest)
++        self.result_q = (
++            mp.Queue()
++        )  # Decoder/Speaker -> Proxy (DecoderResponse / SpeakerResponse)
++        self.play_q = mp.Queue()  # Proxy -> Playback (SpeakerRequest)
++
+         # 进程对象
+         self.decoder_proc = None
+         self.play_proc = None
+-        
++
+         # 状态存储
+-        self.results = {}             # task_id -> list of np.ndarray
+-        self.events = {}              # task_id -> threading.Event
+-        self.streaming_results = {}   # task_id -> bool
++        self.results = {}  # task_id -> list of np.ndarray
++        self.events = {}  # task_id -> threading.Event
++        self.streaming_results = {}  # task_id -> bool
+         self.ready_states = {"decoder": False, "speaker": False}
+         self.speaker_status = "IDLE"  # IDLE, PLAYING, PAUSED
+         self.speaker_idle = threading.Event()
+-        self.speaker_idle.set() # 初始为就绪/闲置状态
+-        
++        self.speaker_idle.set()  # 初始为就绪/闲置状态
++
++        # 新增专门用于精确同步的事件
++        self.speaker_sync_event = threading.Event()
++        self.speaker_sync_event.set()
++
+         # 解码进度追踪
+         self.active_decoder_tasks = set()
+         self.decoder_idle = threading.Event()
+         self.decoder_idle.set()
+-        
++
++        # 音频回调 (用于流式转发到外部)
++        self.audio_callback = None
++        self._disable_local_playback = False
++
+         self.stop_listener = False
+         self.listener_thread = None
+-        
++
+         self.start()
+-        
++
+         # 注册自动退出逻辑
+         atexit.register(self.shutdown)
+ 
+@@ -64,23 +84,27 @@ class DecoderProxy:
+         """启动工作进程"""
+         from .workers.decoder import decoder_worker_proc
+         from .workers.speaker import speaker_worker_proc
+-        
++
+         # 1. 解调子进程 (Decoder)
+         self.decoder_proc = mp.Process(
+             target=decoder_worker_proc,
+-            args=(self.codes_q, self.result_q, self.onnx_path, self.onnx_provider, self.chunk_size),
+-            daemon=True
++            args=(
++                self.codes_q,
++                self.result_q,
++                self.onnx_path,
++                self.onnx_provider,
++                self.chunk_size,
++            ),
++            daemon=True,
+         )
+         self.decoder_proc.start()
+-        
++
+         # 2. 播放子进程 (Speaker)
+         self.play_proc = mp.Process(
+-            target=speaker_worker_proc,
+-            args=(self.play_q, self.result_q),
+-            daemon=True
++            target=speaker_worker_proc, args=(self.play_q, self.result_q), daemon=True
+         )
+         self.play_proc.start()
+-        
++
+         # 3. 启动本地监听器
+         self.listener_thread = threading.Thread(target=self._listen_loop, daemon=True)
+         self.listener_thread.start()
+@@ -90,8 +114,9 @@ class DecoderProxy:
+         while not self.stop_listener:
+             try:
+                 msg = self.result_q.get(timeout=0.1)
+-                if msg is None: break
+-                
++                if msg is None:
++                    break
++
+                 if isinstance(msg, DecoderResponse):
+                     self._handle_decoder_msg(msg)
+                 elif isinstance(msg, SpeakerResponse):
+@@ -102,6 +127,7 @@ class DecoderProxy:
+             except Exception as e:
+                 print(f"⚠️ [Proxy] 监听异常: {e}")
+                 import traceback
++
+                 traceback.print_exc()
+                 break
+ 
+@@ -110,41 +136,56 @@ class DecoderProxy:
+         if msg.msg_type == "READY":
+             self.ready_states["decoder"] = True
+             return
+-            
++
+         task_id = msg.task_id
+-        
++
+         # A1. 消息累积 (储蓄罐)
+         if msg.msg_type == "AUDIO":
+-            msg.recv_time = time.time() # 记录 Proxy 收到音频的具体时刻
++            msg.recv_time = time.time()  # 记录 Proxy 收到音频的具体时刻
+             if task_id not in self.results:
+                 self.results[task_id] = []
+-            
++
+             # 存储完整消息对象，以保留 compute_time
+             self.results[task_id].append(msg)
+-            
++
+             # 如果该任务标记为实时流式播放，同步转发给播放器线路
+             if self.streaming_results.get(task_id):
+                 audio_to_play = msg.audio
+-                
++
+                 # 第一个包往往包含初始静音，为了播放瞬态感，自动裁掉开头的静音
+-                if msg.index == 0 and audio_to_play is not None and len(audio_to_play) > 0:
++                if (
++                    msg.index == 0
++                    and audio_to_play is not None
++                    and len(audio_to_play) > 0
++                ):
+                     non_silent_idx = np.where(np.abs(audio_to_play) > 1e-4)[0]
+                     if len(non_silent_idx) > 0:
+                         start_idx = non_silent_idx[0]
+                         audio_to_play = audio_to_play[start_idx:]
+-                
++
+                 if audio_to_play is not None and len(audio_to_play) > 0:
+-                    self.play_q.put(SpeakerRequest(msg_type="AUDIO", audio=audio_to_play))
++                    # 调用音频回调（如果设置）
++                    if self.audio_callback is not None:
++                        try:
++                            self.audio_callback(audio_to_play, msg.index)
++                        except Exception as e:
++                            print(f"[Proxy] 音频回调异常: {e}")
++
++                    # 如果不禁用本地播放，推送到播放队列
++                    if not self._disable_local_playback:
++                        self.play_q.put(
++                            SpeakerRequest(msg_type="AUDIO", audio=audio_to_play)
++                        )
+ 
+         # A2. 收到结束信号 (闹钟)
+         elif msg.msg_type == "FINISH":
+             if task_id not in self.results:
+                 self.results[task_id] = []
+             self.results[task_id].append(msg)
+-            
++
+             if task_id in self.events:
+                 self.events[task_id].set()
+-            
++
+             # 从活跃解码集合中移除
+             if task_id in self.active_decoder_tasks:
+                 self.active_decoder_tasks.remove(task_id)
+@@ -153,6 +194,7 @@ class DecoderProxy:
+ 
+     def _handle_speaker_msg(self, msg: SpeakerResponse):
+         """处理来自播放器的消息"""
++        
+         if msg.msg_type == "READY":
+             self.ready_states["speaker"] = True
+         elif msg.msg_type == "STARTED":
+@@ -164,7 +206,8 @@ class DecoderProxy:
+         elif msg.msg_type == "PAUSED":
+             self.speaker_status = "PAUSED"
+             self.speaker_idle.set()
+-
++        elif msg.msg_type == "SYNC_DONE":
++            self.speaker_sync_event.set()
+ 
+     def wait_until_ready(self, timeout=10):
+         """阻塞直到所有工作进程就绪"""
+@@ -175,19 +218,43 @@ class DecoderProxy:
+             time.sleep(0.1)
+         return False
+ 
++    def set_audio_callback(self, callback):
++        """设置音频回调函数，用于接收实时音频流"""
++        self.audio_callback = callback
++
++    def set_disable_local_playback(self, disabled: bool):
++        """禁用/启用本地播放"""
++        self._disable_local_playback = disabled
++
+     def join_speaker(self, timeout: Optional[float] = None):
+         """阻塞等待播放器列表任务清空"""
+-        self.speaker_idle.wait(timeout=timeout)
++        print(f"[Proxy] join_speaker called: timeout={timeout}")
++        self.speaker_sync_event.clear()
++        self.play_q.put(SpeakerRequest(msg_type="SYNC"))
++        ret = self.speaker_sync_event.wait(timeout=timeout)
++        print(f"[Proxy] join_speaker returned: {ret}")
+ 
+     def join_decoder(self, timeout: Optional[float] = None):
+         """阻塞等待解码器完成所有当前任务"""
+-        self.decoder_idle.wait(timeout=timeout)
++        print(
++            f"[Proxy] join_decoder called: timeout={timeout}, decoder_idle.is_set={self.decoder_idle.is_set()}"
++        )
++        ret = self.decoder_idle.wait(timeout=timeout)
++        print(
++            f"[Proxy] join_decoder returned: {ret}, decoder_idle.is_set={self.decoder_idle.is_set()}"
++        )
+ 
+-    def decode(self, input: Union[np.ndarray, TTSResult], task_id="default", is_final: bool = False, 
+-               stream: bool = False, state: Optional["DecoderState"] = None) -> np.ndarray:
++    def decode(
++        self,
++        input: Union[np.ndarray, TTSResult],
++        task_id="default",
++        is_final: bool = False,
++        stream: bool = False,
++        state: Optional["DecoderState"] = None,
++    ) -> np.ndarray:
+         """
+         累积式跨进程解码。
+-        
++
+         1. 流式推送包 (stream=True): 立即返回空数组，后台自动累积数据。
+         2. 离线/终结包 (stream=False 或 is_final=True): 阻塞等待所有片段到齐，拼接并返回完整音频。
+         3. 支持传入 TTSResult: 自动提取 codes，并在完成后写回 wav 属性及耗时统计。
+@@ -195,8 +262,14 @@ class DecoderProxy:
+         # 参数预处理
+         if isinstance(input, TTSResult):
+             # 如果有参考音频切片，且当前对象没有任何记忆，先解码参考切片以对齐上下文状态
+-            if input.ref_codes is not None and len(input.ref_codes) > 0 and input.final_state is None:
+-                res_ref = self.decode(input.ref_codes, task_id=f"{task_id}_ref_init", is_final=True)
++            if (
++                input.ref_codes is not None
++                and len(input.ref_codes) > 0
++                and input.final_state is None
++            ):
++                res_ref = self.decode(
++                    input.ref_codes, task_id=f"{task_id}_ref_init", is_final=True
++                )
+                 input.final_state = res_ref.final_state
+             state = state or input.final_state
+             codes = input.codes
+@@ -205,7 +278,7 @@ class DecoderProxy:
+             codes = input
+ 
+         t_start = time.time()
+-        
++
+         # 初始化状态位与储蓄罐
+         if task_id not in self.results:
+             self.results[task_id] = []
+@@ -213,10 +286,10 @@ class DecoderProxy:
+             self.events[task_id] = threading.Event()
+         else:
+             self.events[task_id].clear()
+-            
++
+         if stream:
+             self.streaming_results[task_id] = True
+-            
++
+         # 追踪活跃任务
+         if is_final or not stream:
+             self.active_decoder_tasks.add(task_id)
+@@ -225,27 +298,35 @@ class DecoderProxy:
+         # 构造并发送请求
+         # 对于 stream=False (离线模式)，Worker 内部会根据 msg_type="DECODE" 自动判定 is_final
+         msg_type = "DECODE_CHUNK" if stream else "DECODE"
+-        req = DecodeRequest(task_id=task_id, msg_type=msg_type, codes=codes, 
+-                            is_final=is_final, state=state)
++        req = DecodeRequest(
++            task_id=task_id,
++            msg_type=msg_type,
++            codes=codes,
++            is_final=is_final,
++            state=state,
++        )
+         self.codes_q.put(req)
+-        
++
+         # 逻辑分支 A: 中间的流式包，无需等待
+         if stream and not is_final:
+             return np.array([], dtype=np.float32)
+-        
++
+         # 逻辑分支 B: 离线模式或流式终包，开始同步等待
+         self.events[task_id].wait(timeout=30.0)
+-        
++
+         # 从消息列表中提取音频碎片和统计信息
+         responses = self.results.get(task_id, [])
+-        
++
+         # 结果打包
+         result = DecodeResult(responses=responses)
+-            
++
+         # 清理该任务的残留资源
+-        if task_id in self.results: del self.results[task_id]
+-        if task_id in self.events: del self.events[task_id]
+-        if task_id in self.streaming_results: del self.streaming_results[task_id]
++        if task_id in self.results:
++            del self.results[task_id]
++        if task_id in self.events:
++            del self.events[task_id]
++        if task_id in self.streaming_results:
++            del self.streaming_results[task_id]
+ 
+         # 结果回写 (如果输入是对象)
+         if isinstance(input, TTSResult):
+@@ -253,7 +334,7 @@ class DecoderProxy:
+             input.final_state = result.final_state
+             if input.stats:
+                 input.stats.decoder_compute_times = result.chunk_compute_times
+-        
++
+         return result
+ 
+     def get_decode_result(self, task_id) -> DecodeResult:
+@@ -279,15 +360,20 @@ class DecoderProxy:
+         """
+         # A. Decoder 线路停止
+         self.codes_q.put(DecodeRequest(task_id=task_id, msg_type="STOP"))
+-        
++
+         # B. Speaker 线路停止 (Speaker 本身不感 ID)
+         self.play_q.put(SpeakerRequest(msg_type="STOP"))
+         self.speaker_status = "IDLE"
+         self.speaker_idle.set()
+-        
++        self.speaker_sync_event.set()
++
+         # C. 提取已累积的音频
+         collected_pcm = self.results.get(task_id, [])
+-        final_pcm = np.concatenate(collected_pcm) if collected_pcm else np.array([], dtype=np.float32)
++        final_pcm = (
++            np.concatenate(collected_pcm)
++            if collected_pcm
++            else np.array([], dtype=np.float32)
++        )
+ 
+         # D. Proxy 本地清理
+         if task_id in self.active_decoder_tasks:
+@@ -295,11 +381,13 @@ class DecoderProxy:
+             if not self.active_decoder_tasks:
+                 self.decoder_idle.set()
+ 
+-        if task_id in self.results: del self.results[task_id]
+-        if task_id in self.events: 
+-            self.events[task_id].set() # 唤醒可能阻塞在 decode 的线程
++        if task_id in self.results:
++            del self.results[task_id]
++        if task_id in self.events:
++            self.events[task_id].set()  # 唤醒可能阻塞在 decode 的线程
+             del self.events[task_id]
+-        if task_id in self.streaming_results: del self.streaming_results[task_id]
++        if task_id in self.streaming_results:
++            del self.streaming_results[task_id]
+ 
+         return final_pcm
+ 
+@@ -311,27 +399,30 @@ class DecoderProxy:
+     def shutdown(self):
+         """关闭所有子进程"""
+         self.stop_listener = True
+-        
++
+         # 1. 向子进程发送毒丸
+         try:
+             if self.decoder_proc and self.decoder_proc.is_alive():
+                 self.codes_q.put(None)
+             if self.play_proc and self.play_proc.is_alive():
+-                self.play_q.put(SpeakerRequest(msg_type="EXIT")) 
+-        except: pass
+-            
++                self.play_q.put(SpeakerRequest(msg_type="EXIT"))
++        except:
++            pass
++
+         # 2. 依次清理子进程
+         for p in [self.decoder_proc, self.play_proc]:
+             if p and p.is_alive():
+-                p.join(timeout=0.3) 
++                p.join(timeout=0.3)
+                 if p.is_alive():
+-                    try: p.terminate()
+-                    except: pass
+-        
++                    try:
++                        p.terminate()
++                    except:
++                        pass
++
+         # 3. 停止监听线程
+         if self.listener_thread:
+             self.listener_thread.join(timeout=0.3)
+-            
++
+         # 4. 清理并销毁队列
+         for q in [self.codes_q, self.result_q, self.play_q]:
+             try:
+@@ -339,4 +430,5 @@ class DecoderProxy:
+                 while not q.empty():
+                     q.get_nowait()
+                 q.close()
+-            except: pass
++            except:
++                pass
+diff --git a/qwen3_tts_gguf/inference/workers/decoder.py b/qwen3_tts_gguf/inference/workers/decoder.py
+index aba2fe4..95999f3 100644
+--- a/qwen3_tts_gguf/inference/workers/decoder.py
++++ b/qwen3_tts_gguf/inference/workers/decoder.py
+@@ -60,6 +60,12 @@ def handle_decode_task(req: DecodeRequest, decoder, sessions, response_queue, re
+ 
+ 
+ def decoder_worker_proc(codes_queue, pcm_queue, decoder_onnx_path, onnx_provider='CPU', chunk_size=12, record_queue=None):
++    import sys as _sys
++    try:
++        _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
++        _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
++    except Exception:
++        pass
+     """
+     解码子进程工人 (DecoderWorker)。
+     支持多会话状态管理 (Session-based State Management)。
+diff --git a/qwen3_tts_gguf/inference/workers/speaker.py b/qwen3_tts_gguf/inference/workers/speaker.py
+index 52a5a5f..ea37dce 100644
+--- a/qwen3_tts_gguf/inference/workers/speaker.py
++++ b/qwen3_tts_gguf/inference/workers/speaker.py
+@@ -4,17 +4,19 @@ import numpy as np
+ import sounddevice as sd
+ from ..schema.protocol import SpeakerRequest, SpeakerResponse
+ 
++
+ def handle_command(cmd: SpeakerRequest, state: dict):
+     """处理来自主进程的播放指令 (仅修改物理状态)"""
+     if cmd is None or cmd.msg_type == "EXIT":
+         state["stop"] = True
+         return
+-    
++
+     if cmd.msg_type == "STOP":
+         state["current_data"] = np.zeros((0, 1), dtype=np.float32)
+         state["started"] = False
++        state["sync_requested"] = False
+         return
+-    
++
+     if cmd.msg_type == "PAUSE":
+         state["paused"] = True
+         return
+@@ -22,19 +24,24 @@ def handle_command(cmd: SpeakerRequest, state: dict):
+     if cmd.msg_type == "CONTINUE":
+         state["paused"] = False
+         return
+-    
++
++    if cmd.msg_type == "SYNC":
++        state["sync_requested"] = True
++        return
++
+     if cmd.msg_type == "AUDIO":
+         if cmd.audio is not None and len(cmd.audio) > 0:
+-             state["current_data"] = np.concatenate(
+-                 [state["current_data"], cmd.audio.reshape(-1, 1).astype(np.float32)], 
+-                 axis=0
+-             )
++            state["current_data"] = np.concatenate(
++                [state["current_data"], cmd.audio.reshape(-1, 1).astype(np.float32)],
++                axis=0,
++            )
+ 
+ 
+ def sync_playback_status(state: dict, result_queue):
+     """统一状态反馈：对比逻辑状态与物理状态，仅在变化时发送信号"""
+-    if result_queue is None: return
+-    
++    if result_queue is None:
++        return
++
+     # 1. 判定当前的真实物理目标状态
+     if state.get("paused", False):
+         target = "PAUSED"
+@@ -42,18 +49,14 @@ def sync_playback_status(state: dict, result_queue):
+         target = "PLAYING"
+     else:
+         target = "IDLE"
+-        
++
+     # 2. 对比上一次反馈给 Proxy 的状态
+     if target == state["playback_state"]:
+         return
+-        
++
+     # 3. 状态转换发送信号
+-    msg_map = {
+-        "PAUSED": "PAUSED",
+-        "PLAYING": "STARTED",
+-        "IDLE": "FINISHED"
+-    }
+-    
++    msg_map = {"PAUSED": "PAUSED", "PLAYING": "STARTED", "IDLE": "FINISHED"}
++
+     result_queue.put(SpeakerResponse(msg_type=msg_map[target]))
+     state["playback_state"] = target
+ 
+@@ -67,24 +70,28 @@ def fill_audio(outdata, frames, state: dict):
+ 
+     # 1. 检查物理缓冲是否足够 (Threshold)
+     if not state["started"]:
+-        if len(state["current_data"]) >= state["threshold"]: 
++        if len(state["current_data"]) >= state["threshold"]:
+             state["started"] = True
+-        else: 
++        else:
+             outdata.fill(0)
+             return
+-            
++
+     # 3. 填充输出设备
+     avail = len(state["current_data"])
+     to_copy = min(avail, frames)
+     if to_copy > 0:
+         outdata[:to_copy] = state["current_data"][:to_copy]
+         state["current_data"] = state["current_data"][to_copy:]
+-    
++
+     # 4. 物理状态重置 (播放完毕)
+     if to_copy < frames:
+         outdata[to_copy:].fill(0)
+         state["started"] = False
+ 
++        if state.get("sync_requested", False) and state.get("result_queue"):
++            state["sync_requested"] = False
++            state["result_queue"].put(SpeakerResponse(msg_type="SYNC_DONE"))
++
+ 
+ def speaker_worker_proc(play_queue, result_queue=None, sample_rate=24000):
+     """
+@@ -92,39 +99,49 @@ def speaker_worker_proc(play_queue, result_queue=None, sample_rate=24000):
+     采用“状态驱动 + 回调机制”架构，确保音频播放的低延迟与高平滑度。
+     """
+     state = {
+-        "current_data": np.zeros((0, 1), dtype=np.float32), 
+-        "started": False,         
+-        "threshold": 1200,          
++        "current_data": np.zeros((0, 1), dtype=np.float32),
++        "started": False,
++        "threshold": 1200,
+         "stop": False,
+-        "paused": False,          # 暂停标记
+-        "playback_state": "IDLE"  # IDLE, PLAYING 用于控制反馈信号
+-    } 
+-    
++        "paused": False,  # 暂停标记
++        "playback_state": "IDLE",  # IDLE, PLAYING 用于控制反馈信号
++        "sync_requested": False,
++        "result_queue": result_queue,
++    }
++
+     def audio_callback(outdata, frames, time_info, status):
+-        # 1. 异步抓取并处理所有可用指令包
+-        while True:
+-            try:
+-                command = play_queue.get_nowait()
+-                handle_command(command, state)
+-            except queue.Empty: 
+-                break
+-            
+-        # 2. 填充音频数据 (物理逻辑)
+-        fill_audio(outdata, frames, state)
+-
+-        # 3. 统一反馈状态 (由于 above 逻辑可能修改了 physical flags)
+-        sync_playback_status(state, result_queue)
++        try:
++            while True:
++                try:
++                    command = play_queue.get_nowait()
++                    handle_command(command, state)
++                except queue.Empty:
++                    break
++
++            fill_audio(outdata, frames, state)
++            sync_playback_status(state, result_queue)
++        except Exception as e:
++            import traceback
++
++            print(f"❌ [SpeakerWorker] audio_callback 异常: {type(e).__name__}: {e}")
++            traceback.print_exc()
+ 
+     try:
+-        with sd.OutputStream(samplerate=sample_rate, channels=1, callback=audio_callback, blocksize=2048):
++        with sd.OutputStream(
++            samplerate=sample_rate, channels=1, callback=audio_callback, blocksize=2048
++        ):
+             # 握手
+             if result_queue:
+                 result_queue.put(SpeakerResponse(msg_type="READY"))
+-            
++
+             while True:
+                 time.sleep(0.2)
+-                if state.get("stop"): break
++                if state.get("stop"):
++                    break
+     except KeyboardInterrupt:
+         pass
+     except Exception as e:
+-        print(f"❌ [SpeakerWorker] 异常: {e}")
++        import traceback
++
++        print(f"❌ [SpeakerWorker] 主循环异常: {type(e).__name__}: {e}")
++        traceback.print_exc()

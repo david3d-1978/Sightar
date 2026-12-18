@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sightar · Avatar Studio</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/chat.css" />
+    <link rel="stylesheet" href="/avatars.css" />
+    <link rel="stylesheet" href="/works.css" />
+    <link rel="stylesheet" href="/settings.css" />
+    <link rel="stylesheet" href="/timeline.css" />
+    <link rel="icon" href="data:," />
+    <script defer src="/i18n.js"></script>
+    <script defer src="/app.js"></script>
+    <script defer src="/idle.js"></script>
+    <script defer src="/avatars.js"></script>
+    <script defer src="/works.js"></script>
+    <script defer src="/settings.js"></script>
+    <script defer src="/timeline.js"></script>
+    <script defer src="/chat.js"></script>
+  </head>
+  <body>
+    <svg style="display: none" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="play" viewBox="0 0 24 24">
+        <path d="M7 4l13 8-13 8Z" fill="currentColor" />
+      </symbol>
+      <symbol id="stop" viewBox="0 0 24 24">
+        <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" />
+      </symbol>
+      <symbol id="up" viewBox="0 0 24 24">
+        <path d="M4 15v4q0 2 2 2h12q2 0 2-2v-4M12 15V3m-5 5 5-5 5 5" />
+      </symbol>
+      <symbol id="reset" viewBox="0 0 24 24">
+        <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" />
+      </symbol>
+      <symbol id="target" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8" />
+        <circle cx="12" cy="12" r="2" />
+        <path d="M12 1v5m0 12v5M1 12h5m12 0h5" />
+      </symbol>
+      <symbol id="replay" viewBox="0 0 24 24">
+        <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" />
+        <path d="m11 9 4 3-4 3Z" fill="currentColor" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path
+            d="M3 15v7m6-13v18M15 4v28m6-21v14m6-18v21m6-14v7"
+            stroke-width="3.4"
+          /></svg
+        >Sightar<span>AVATAR</span>
+      </div>
+      <nav aria-label="Navigation">
+        <a href="/" id="studioTab">Studio</a>
+        <a href="/chat" id="chatTab">Live Chat</a>
+        <a href="/avatars" id="avatarsTab">Avatars</a>
+        <a href="/works" id="worksTab">Videos</a>
+        <a href="/settings" id="settingsTab">Settings</a>
+      </nav>
+      <div class="service">
+        <button id="loadModels" hidden>Load models</button><i id="dot"></i
+        ><span id="model">Connecting…</span>
+      </div>
+      <label class="languagePicker">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <ellipse cx="12" cy="12" rx="4" ry="9" />
+          <path d="M3 12h18" />
+        </svg>
+        <select id="language" aria-label="Interface language">
+          <option value="en" lang="en">English</option>
+          <option value="zh-CN" lang="zh-CN">中文</option>
+        </select>
+      </label>
+    </header>
+    <main id="workspace">
+      <section class="stage">
+        <div class="screen">
+          <canvas
+            id="screen"
+            width="480"
+            height="640"
+            aria-label="Avatar preview"
+          ></canvas>
+          <div class="flag" id="flag">Preview</div>
+          <div class="resolution">480 × 640</div>
+
+          <div class="player">
+            <button id="again" disabled title="Replay" aria-label="Replay">
+              <svg><use href="#replay" /></svg>
+            </button>
+            <span id="position">00:00</span>
+            <div class="rail">
+              <div id="loaded"></div>
+              <div id="played"></div>
+              <input
+                type="range"
+                id="seek"
+                aria-label="Replay position"
+                min="0"
+                max="1"
+                step="0.001"
+                value="0"
+                disabled
+              />
+            </div>
+            <span id="length">00:03</span>
+          </div>
+        </div>
+      </section>
+      <section class="controls">
+        <div class="heading">
+          <div>
+            <small id="eyebrow">AVATAR &nbsp; / &nbsp; LIVE STUDIO</small>
+            <h1 id="title">Avatar Studio</h1>
+          </div>
+          <button class="link" id="resetAll">
+            <svg><use href="#reset" /></svg>Use sample audio
+          </button>
+        </div>
+        <div id="engineControls" hidden>
+          <select id="videoEngine" aria-label="Video engine" hidden disabled>
+            <option value="realita-nvfp4">Realita H3</option>
+            <option value="vidu-s3-nvfp4">Vidu S3</option>
+          </select>
+          <select id="videoSize" aria-label="Output resolution" hidden disabled>
+            <option value="480">480 × 640</option>
+            <option value="512">512 × 704</option>
+            <option value="544">544 × 736</option>
+            <option value="576">576 × 768</option>
+          </select>
+        </div>
+        <div class="block" id="imageZone">
+          <h2><b>01</b>Avatar</h2>
+          <div class="imageRow">
+            <img id="thumb" alt="" />
+            <div class="info">
+              <strong id="imgName">Loading…</strong>
+              <span id="roleLabel"></span>
+            </div>
+            <button class="upload" id="chooseAvatar" disabled>
+              Choose avatar <span aria-hidden="true">⌄</span>
+            </button>
+          </div>
+        </div>
+        <section id="dialog" hidden>
+          <div class="conversation">
+            <div class="conversationTop">
+              <span id="brain">Loading chat model…</span>
+              <button class="link" id="clearChat">Clear chat</button>
+            </div>
+            <div id="messages" role="log" aria-label="Chat history"></div>
+            <form id="ask">
+              <input
+                id="question"
+                maxlength="200"
+                autocomplete="off"
+                placeholder="Type a message and press Enter"
+                aria-label="Message"
+              />
+              <button id="sendText" type="submit" aria-label="Send">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 20V4m-7 7 7-7 7 7" />
+                </svg>
+              </button>
+            </form>
+          </div>
+          <div class="talkActions">
+            <button id="mic" aria-pressed="false">
+              <svg viewBox="0 0 24 24">
+                <rect x="9" y="2" width="6" height="13" rx="3" />
+                <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3" />
+              </svg>
+              <span>Start voice chat</span>
+            </button>
+            <button id="interrupt" disabled>
+              <svg><use href="#stop" /></svg>Interrupt
+            </button>
+          </div>
+          <p id="micStatus" role="status">You can also type a message.</p>
+        </section>
+        <div class="block" id="audioZone">
+          <h2>
+            <b>02</b>Audio<button class="link" id="chooseSound">
+              <svg><use href="#up" /></svg>Upload audio
+            </button>
+          </h2>
+          <label id="performanceRow" hidden>
+            Performance
+            <select id="performanceMode" aria-label="Performance">
+              <option value="speech">Speech</option>
+              <option value="expressive">Expressive speech</option>
+              <option value="singing">Singing</option>
+            </select>
+          </label>
+          <div id="directionPanel" hidden>
+            <label for="directionMode">Direction</label>
+            <select id="directionMode">
+              <option value="fixed">Fixed prompt</option>
+              <option value="auto" selected>From audio</option>
+              <option value="import">JSON timeline</option>
+            </select>
+            <label id="expressionLabel" for="expressionMode" hidden
+              >Expression</label
+            >
+            <select id="expressionMode" hidden>
+              <option value="auto" selected>Follow the audio</option>
+              <option value="neutral">Neutral</option>
+              <option value="serious">Serious</option>
+              <option value="reflective">Reflective</option>
+              <option value="warm">Warm</option>
+            </select>
+            <div id="directionTools" hidden>
+              <button id="buildPlan" class="link">Analyze audio</button>
+              <button id="pickPlan" class="link">Import JSON</button>
+              <input
+                type="file"
+                accept=".json,application/json"
+                id="planFile"
+                hidden
+              />
+              <button id="editPlan" hidden>Edit timeline</button>
+            </div>
+            <small id="planSummary" role="status" hidden></small>
+          </div>
+          <input hidden type="file" accept="audio/*" id="sound" />
+          <div class="wavebox">
+            <button
+              id="listen"
+              aria-label="Preview audio"
+              title="Preview audio"
+            >
+              <svg><use href="#play" /></svg></button
+            ><canvas id="wave" width="860" height="110"></canvas>
+          </div>
+          <div class="caption">
+            <strong id="wavName">audio.wav</strong
+            ><span id="duration">3.00 s</span>
+          </div>
+          <p>
+            WAV, MP3 and more. Long files upload in chunks. Finished clips are
+            saved to Videos.
+          </p>
+        </div>
+        <div class="stats">
+          <div>Render speed<strong id="fps">—</strong></div>
+          <div>First frames<strong id="ttff">—</strong></div>
+          <div>Frames received<strong id="count">0 / 72</strong></div>
+        </div>
+        <div class="bottom">
+          <button id="go" disabled>
+            <svg><use href="#play" /></svg><span>Generate & play</span>
+          </button>
+          <p id="message" role="status">Preparing local inference…</p>
+        </div>
+      </section>
+    </main>
+    <section id="settings" hidden aria-labelledby="settingsTitle">
+      <small>VIDEO INFERENCE</small>
+      <h1 id="settingsTitle">Settings</h1>
+      <p>
+        Video prompts apply to all avatars on this computer. Saving changes to
+        the active engine reloads it.
+      </p>
+      <div class="promptBar">
+        <div class="engineTabs" role="group" aria-label="Video engine">
+          <button id="viduSettings" aria-pressed="true">Vidu S3</button>
+          <button id="realitaSettings" aria-pressed="false">Realita</button>
+        </div>
+        <button id="restoreEngine" class="link" disabled>
+          Restore engine defaults
+        </button>
+      </div>
+      <p id="promptHint"></p>
+      <div id="promptFields"></div>
+      <div class="promptActions">
+        <span id="promptStatus" role="status"></span>
+        <button id="discardPrompts" disabled>Discard changes</button>
+        <button id="savePrompts" disabled>Save changes</button>
+      </div>
+    </section>
+    <section id="works" hidden aria-labelledby="worksTitle">
+      <div class="heading">
+        <div>
+          <small>LOCAL VIDEO LIBRARY</small>
+          <h1 id="worksTitle">Videos</h1>
+        </div>
+        <button class="upload" id="refreshWorks">Refresh</button>
+      </div>
+      <p id="worksInfo" role="status"></p>
+      <div id="workCards"></div>
+      <template id="workTemplate">
+        <article class="avatarCard">
+          <button class="workCover" aria-label="Play video">
+            <img loading="lazy" alt="" />
+            <svg><use href="#play" /></svg>
+            <span></span>
+          </button>
+          <div class="workBody">
+            <strong></strong>
+            <p></p>
+            <small></small>
+            <div><a>Download MP4</a><button>Delete</button></div>
+          </div>
+        </article>
+      </template>
+      <dialog id="workPlayer" aria-labelledby="workName">
+        <div class="heading">
+          <strong id="workName"></strong
+          ><button class="link" id="closeWork">Close</button>
+        </div>
+        <video controls playsinline preload="metadata"></video>
+      </dialog>
+    </section>
+    <section id="library" hidden aria-labelledby="libraryTitle">
+      <div class="heading">
+        <div>
+          <small>AVATAR LIBRARY</small>
+          <h1 id="libraryTitle">Avatars</h1>
+        </div>
+        <div class="libraryTools">
+          <button id="uploadVoice" class="upload">
+            <svg><use href="#up" /></svg>Add voice
+          </button>
+          <button class="primary" id="createAvatar">＋ New avatar</button>
+        </div>
+      </div>
+      <p id="libraryStatus" role="status"></p>
+      <section id="customBank" hidden>
+        <h2>My voices</h2>
+        <div id="customRows"></div>
+      </section>
+      <div id="cards"></div>
+    </section>
+    <dialog class="sheet" id="chooser" aria-labelledby="chooseTitle">
+      <div class="heading">
+        <h2 id="chooseTitle">Choose avatar</h2>
+        <button id="closeChooser" aria-label="Close">×</button>
+      </div>
+      <div id="choices"></div>
+      <button class="link" id="manageAvatars">Manage avatars →</button>
+    </dialog>
+    <dialog id="timelineEditor" class="sheet" aria-labelledby="timelineTitle">
+      <div class="heading">
+        <h2 id="timelineTitle">Performance timeline</h2>
+        <button id="closeTimeline" aria-label="Cancel">×</button>
+      </div>
+      <div id="timelineCaption"></div>
+      <div class="cueLayout">
+        <div id="cueList" role="group" aria-label="Segments"></div>
+        <div id="cueBody">
+          <div class="cueTimes">
+            <label
+              >Start (s)<input id="cueIn" type="number" min="0" step="any"
+            /></label>
+            <label
+              >End (s)<input id="cueOut" type="number" min="0" step="any"
+            /></label>
+            <button id="cuePlay">Preview audio</button>
+          </div>
+          <label for="cueText">Segment prompt</label>
+          <textarea
+            spellcheck="false"
+            id="cueText"
+            maxlength="16384"
+            rows="12"
+          ></textarea>
+          <div class="cueEdit">
+            <button id="splitCue" class="link">Split segment</button>
+            <button id="mergeCue" class="link">Merge with next</button>
+            <span id="cueCount"></span>
+          </div>
+        </div>
+      </div>
+      <p class="cueHelp">
+        Times use the audio clock. Changes start on the next 0.5 s window.
+        Editing a boundary adjusts the adjacent segment.
+      </p>
+      <div id="cueAlert" role="alert"></div>
+      <div class="cueFooter">
+        <button class="link" id="exportPlan">Export JSON</button>
+        <button id="cancelPlan">Cancel</button>
+        <button id="applyPlan">Apply timeline</button>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="editor" aria-labelledby="editTitle">
+      <form id="avatarForm">
+        <div class="heading">
+          <h2 id="editTitle">New avatar</h2>
+          <button type="button" id="cancelEdit" aria-label="Close">×</button>
+        </div>
+        <div class="editGrid">
+          <div>
+            <div id="photoArea">
+              <canvas
+                id="mouthCanvas"
+                width="480"
+                height="640"
+                tabindex="0"
+                aria-label="Click the center of the lips. Use the arrow keys to fine-tune."
+              ></canvas>
+              <span id="mouthRegion" hidden></span
+              ><span id="mouthPin" hidden></span>
+              <button id="uploadPrompt" type="button">
+                <span>＋</span>Choose or drop a photo<small
+                  >JPG / PNG / WEBP</small
+                >
+              </button>
+            </div>
+            <input
+              hidden
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              id="photo"
+            />
+            <div class="photoActions">
+              <button type="button" id="choosePhoto">Change photo</button>
+              <button type="button" id="reframe">Adjust crop</button>
+            </div>
+            <p id="mouthNote">After cropping, click the center of the lips.</p>
+          </div>
+          <div class="details">
+            <label
+              >Name
+              <input
+                id="avatarName"
+                required
+                maxlength="32"
+                placeholder="e.g. Alex"
+            /></label>
+            <label
+              >Role
+              <input
+                id="avatarRole"
+                maxlength="60"
+                placeholder="e.g. Travel guide"
+            /></label>
+            <label
+              >Personality and speaking style<textarea
+                id="personality"
+                maxlength="400"
+                rows="4"
+                placeholder="Friendly and outgoing. Shares local stories and keeps answers short."
+              ></textarea>
+            </label>
+            <label
+              >Visual baseline · Auto direction<textarea
+                id="visualBase"
+                rows="3"
+                maxlength="1200"
+                placeholder="In English, describe appearance, clothing, background and light. Leave blank to follow the portrait."
+              ></textarea>
+            </label>
+            <label
+              >Greeting<textarea
+                id="greeting"
+                maxlength="120"
+                rows="2"
+                placeholder="Hi! What would you like to talk about?"
+              ></textarea>
+            </label>
+            <label for="ttsEngine">Speech engine</label>
+            <select id="ttsEngine">
+              <option value="local">Standard · Piper / Melo / ZipVoice</option>
+              <option value="qwen3">Qwen3-TTS · GGUF</option>
+            </select>
+            <div class="voiceSetting">
+              <div class="voiceHeading">
+                <label for="voice">Chat voice</label
+                ><button type="button" class="link" id="addVoice">
+                  ＋ Add voice
+                </button>
+              </div>
+              <div>
+                <select id="voice"></select>
+                <button type="button" id="previewVoice">▷ Preview</button>
+              </div>
+              <p id="voiceNote" role="status">
+                Preview the greeting. Studio uses the original uploaded audio.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="saveRow">
+          <span role="alert" id="editError"></span
+          ><button type="button" id="cancelAvatar">Cancel</button
+          ><button class="primary" id="saveAvatar">Save avatar</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="sheet" id="voiceImport" aria-labelledby="voiceTitle">
+      <div class="heading">
+        <h2 id="voiceTitle">Add voice</h2>
+        <button id="closeImport" aria-label="Close">×</button>
+      </div>
+      <div class="details">
+        <input type="file" id="voiceFile" accept="audio/*" hidden />
+        <button id="pickVoice">
+          <svg><use href="#up" /></svg><span>Choose or drop a recording</span>
+        </button>
+        <p>
+          Use a clear recording of yourself or a speaker who gave permission.
+          Aim for 5–10 seconds without music or echo. Audio and transcripts stay
+          on this device.
+        </p>
+        <div id="clipSettings" hidden>
+          <label
+            >Start (s)<input type="number" id="refStart" min="0" step="0.1"
+          /></label>
+          <label
+            >Length (s)<input
+              type="number"
+              id="refDuration"
+              min="2"
+              max="15"
+              step="0.1"
+          /></label>
+          <button id="hearReference" class="upload">Play original</button>
+        </div>
+        <label
+          >Voice name<input
+            id="voiceName"
+            maxlength="32"
+            placeholder="Name this voice"
+        /></label>
+        <label
+          >Transcript · Check against the recording<textarea
+            rows="3"
+            id="referenceText"
+            maxlength="200"
+            placeholder="Automatic transcription. Edit to correct any mistakes."
+            disabled
+          ></textarea>
+        </label>
+        <label
+          >Test sentence<input
+            id="sampleSentence"
+            maxlength="80"
+            value="Hi, nice to meet you! What would you like to talk about today?"
+        /></label>
+      </div>
+      <p id="importStatus" role="status"></p>
+      <div class="saveRow">
+        <button id="cancelImport">Cancel</button
+        ><button id="sampleVoice" class="upload" disabled>▷ Test voice</button
+        ><button id="saveVoice" class="primary" disabled>Save voice</button>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="removeVoice" aria-labelledby="removeVoiceTitle">
+      <h2 id="removeVoiceTitle">Delete voice</h2>
+      <p id="removeVoiceNote"></p>
+      <div id="replaceVoice" hidden>
+        <p id="boundAvatars"></p>
+        <label for="replacementVoice">Replacement voice</label>
+        <select id="replacementVoice"></select>
+      </div>
+      <p id="removeVoiceError" role="alert"></p>
+      <div class="saveRow">
+        <button id="cancelVoiceDelete" autofocus>Cancel</button>
+        <button id="confirmVoiceDelete" class="primary">
+          Confirm deletion
+        </button>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="removeAvatar" aria-labelledby="removeTitle">
+      <h2 id="removeTitle">Delete avatar</h2>
+      <p id="removeNote"></p>
+      <div class="saveRow">
+        <button id="cancelDelete">Cancel</button
+        ><button id="deleteAvatar">Confirm deletion</button>
+      </div>
+    </dialog>
+    <dialog id="cropDialog" aria-labelledby="cropTitle">
+      <div class="cropTop">
+        <strong id="cropTitle">Adjust crop</strong>
+        <span>480 × 640</span>
+        <button id="cropReset" class="link">
+          <svg><use href="#reset" /></svg>Fill frame
+        </button>
+      </div>
+      <canvas
+        id="cropCanvas"
+        width="480"
+        height="640"
+        tabindex="0"
+        aria-label="Drag or use arrow keys to move. Scroll or pinch to zoom."
+      ></canvas>
+      <div class="cropZoom">
+        <button id="zoomOut" aria-label="Zoom out">−</button>
+        <input
+          type="range"
+          id="cropZoom"
+          aria-label="Photo zoom"
+          min="0"
+          max="1000"
+          step="1"
+        />
+        <button id="zoomIn" aria-label="Zoom in">+</button>
+        <output for="cropZoom" id="zoomValue"></output>
+      </div>
+      <p id="cropTip">Drag to reposition. Scroll or pinch to zoom.</p>
+      <div class="cropActions">
+        <button id="cropCancel">Cancel</button>
+        <button id="cropApply">Apply crop & mark lips</button>
+      </div>
+    </dialog>
+    <footer id="videoInfo">
+      <span>Local inference · 24 FPS · FAST8 + 256 px mouth detail</span
+      ><span>NVFP4　/　INT8　/　32 px overlap</span>
+    </footer>
+  </body>
+</html>

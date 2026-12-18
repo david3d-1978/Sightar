@@ -1,0 +1,204 @@
+#directionPanel {
+  display: grid;
+  grid-template-columns: 1fr minmax(120px, 55%);
+  gap: 9px;
+  align-items: center;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#directionMode,
+#expressionMode {
+  color: var(--teal);
+  background: #141d21;
+  font:
+    600 13px "Segoe UI",
+    sans-serif;
+  padding: 7px;
+  border-radius: 8px;
+  border: 1px solid #37454a;
+}
+#directionTools,
+#planSummary {
+  grid-column: 1/-1;
+}
+#directionTools,
+.cueEdit,
+.cueFooter,
+.cueTimes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#directionTools button,
+.cueEdit button,
+.cueFooter button,
+#cuePlay {
+  color: var(--teal);
+  font-size: 13px;
+}
+#editPlan,
+#cuePlay,
+#cancelPlan,
+#applyPlan {
+  padding: 7px 12px;
+  border: 1px solid #39504d;
+  border-radius: 9px;
+}
+#editPlan {
+  margin-left: auto;
+}
+#planSummary {
+  font: inherit;
+  letter-spacing: normal;
+}
+#cueAlert,
+#planSummary.bad {
+  color: #ff9986;
+}
+#timelineEditor {
+  width: min(930px, 96vw);
+}
+#timelineCaption,
+.cueHelp,
+#cueCount {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#timelineCaption {
+  margin: -12px 0 16px;
+}
+.cueLayout {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 18px;
+}
+#cueList {
+  overflow: auto;
+  max-height: min(51vh, 460px);
+  background: #101618;
+  border-radius: 12px;
+  padding: 6px;
+}
+#cueList button {
+  display: block;
+  white-space: pre;
+  text-align: left;
+  width: 100%;
+  font:
+    13px/1.6 Consolas,
+    monospace;
+  border-radius: 8px;
+  padding: 9px 8px;
+  color: var(--muted);
+  min-width: max-content;
+}
+#cueList [aria-current="true"] {
+  background: #233c3a;
+  color: var(--teal);
+}
+#cueBody {
+  min-width: 0;
+}
+#cueBody label {
+  display: block;
+  color: #c6d4d6;
+  font-size: 13px;
+}
+.cueTimes {
+  margin: 0 0 14px;
+  align-items: end;
+}
+.cueTimes input,
+#cueText {
+  display: block;
+  padding: 8px;
+  background: #101618;
+  color: #e3eeed;
+  border: 1px solid #34474b;
+  border-radius: 8px;
+  font:
+    14px/1.5 "Segoe UI",
+    sans-serif;
+  margin-top: 4px;
+}
+.cueTimes input {
+  width: 100px;
+}
+#cueText {
+  width: 100%;
+  resize: vertical;
+  height: clamp(170px, 36vh, 425px);
+  padding: 12px;
+  margin-bottom: 10px;
+}
+#cueText:focus,
+.cueTimes input:focus {
+  outline: 1px solid var(--teal);
+}
+#cueCount,
+#cancelPlan {
+  margin-left: auto;
+}
+.cueHelp {
+  margin: 16px 0 4px;
+}
+.cueFooter {
+  margin-top: 16px;
+}
+#applyPlan {
+  background: var(--teal);
+  color: #102928;
+  font-weight: 600;
+}
+@media (max-width: 680px) {
+  .cueLayout {
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+  #cueList {
+    display: flex;
+  }
+  #cueList button {
+    width: auto;
+  }
+  .cueTimes input {
+    width: 85px;
+  }
+  .cueFooter,
+  .cueTimes,
+  .cueEdit {
+    gap: 7px;
+  }
+  #timelineEditor {
+    padding: 15px;
+  }
+  #cueCount {
+    font-size: 11px;
+  }
+}
+
+/* Keep the primary action in reach when direction controls are expanded. */
+@media (min-width: 861px) and (max-height: 960px) {
+  body:not(.chat) #workspace:has(#directionTools:not([hidden])) {
+    padding-top: 14px;
+    .controls {
+      gap: 10px;
+    }
+    .block {
+      padding: 12px 18px;
+    }
+    h2 {
+      margin-bottom: 10px;
+    }
+    #directionPanel {
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    #performanceRow {
+      margin-bottom: 7px;
+    }
+  }
+}
