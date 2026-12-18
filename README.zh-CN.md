@@ -6,6 +6,29 @@
 
 用一张照片创建数字人。上传一段话或一首歌，就能在工作台边生成边观看。切到实时聊天，可以与同一个数字人多轮对话，也可以在对方说话时直接开口打断。
 
+[观看 16 秒产品演示](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/Sightar-Demo.mp4) · [小雅同学原生推理视频 · 512 × 704](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/Xiaoya.mp4)
+
+## 单卡 RTX 5090 · Vidu S3 数字人推理实测
+
+**384 × 640 纯推理稳态达 45.73 fps**，两次实测分别为 **45.17 和 46.31 fps**。每次使用 8 秒样片，取预热后 9 个并行窗口（主干索引 8–16，每窗口 12 帧），合并计算 NVFP4 主干、Refiner 和 LightVAE 的流水线吞吐量，不含启动和文件导出。
+
+### 180 秒整段视频生成
+
+默认 **512 × 704、KV 13** 下，**稳态 32.98 fps，180 秒整段平均 32.77 fps**。生成一段 24 fps 的三分钟视频，共 4,320 帧，用时 **131.81 秒**。
+
+| 分辨率 | 稳态生成 fps | 180 秒整段 fps | 生成耗时 | 峰值显存分配 |
+| --- | ---: | ---: | ---: | ---: |
+| 480 × 640 | 34.05 | 33.72 | 128.09 s | 21.36 GiB |
+| **512 × 704** | **32.98** | **32.77** | **131.81 s** | **20.27 GiB** |
+| 544 × 736 | 29.10 | 28.89 | 149.56 s | 23.46 GiB |
+| 576 × 768 | 25.65 | 25.49 | 169.46 s | 24.35 GiB |
+
+模型预热后，用同一张照片和 3 秒音频循环 60 次。稳态取开头 10 秒输出之后的 4,080 帧，整段包含首批、RGB 回传和 MP4 编码。表中为视频生成速度，播放器按 24 fps 播放。实时聊天另有语音识别、语言模型和语音合成开销。
+
+各行来自独立长测，缓存和 KV 配置有所不同。显存为视频进程的 PyTorch 峰值分配。高分辨率下同时运行聊天模型可能超出显存预算。[测试脚本](experiments/vidu-s3-nvfp4/scripts/bench_sizes.py) · [实时聊天实测](docs/beta-regression.md)
+
+[![数字人工作台](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/zh-CN-studio.png)](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/Sightar-Demo.mp4)
+
 > **安装前请阅读**　Vidu S3 协议将欧盟、英国、美国及韩国排除在许可地域之外，另有适用书面授权的情况除外。请查看[完整协议与可接受使用政策](licenses/Vidu-S3-LICENSE)和[第三方声明](THIRD_PARTY_NOTICES.md)。MIT 仅适用于心可达自有代码。
 
 [Beta 版本说明](docs/release-v0.1.0-beta.md) · [模型复用](docs/qwen-install.md) · [性能实测](docs/beta-regression.md)
@@ -21,6 +44,19 @@
 | 实时聊天 | 开启麦克风，等待模型就绪后开始对话。数字人在倾听时会播放待机动画。 |
 | 成品管理 | 浏览和播放保存在本机的视频。 |
 | 设置 | 修改视频引擎的提示词，随时恢复默认值。界面默认英文，右上角可切换中文并记住选择。 |
+
+| 实时聊天 | 数字人管理 |
+| --- | --- |
+| ![实时聊天](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/zh-CN-chat.png) | ![数字人管理](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/zh-CN-avatars.png) |
+
+<details>
+<summary>系统设置 · 成品管理</summary>
+
+![系统设置](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/zh-CN-settings.png)
+
+![成品管理](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/zh-CN-works.png)
+
+</details>
 
 ## 快速开始
 

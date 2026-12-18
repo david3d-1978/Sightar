@@ -4,6 +4,29 @@
 
 [简体中文](README.zh-CN.md) · **v0.1.0 Beta** · Windows x64 · Tested on RTX 5090 · [Setup guide](docs/beta-install.md)
 
+[Watch the 16-second demo](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/Sightar-Demo.mp4) · [Xiaoya speaking · 512 × 704](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/Xiaoya.mp4)
+
+## Vidu S3 on one RTX 5090
+
+**45.73 fps at 384 × 640 in steady-state inference** on a single RTX 5090. Two 8-second runs reached **45.17** and **46.31 fps** across nine overlapping 12-frame windows per run (backbone indices 8–16). This measures the NVFP4 backbone, refiner and LightVAE pipeline after warmup, excluding startup and file export.
+
+### 180-second video generation
+
+**32.98 fps steady state · 32.77 fps over 180 seconds** at the default 512 × 704 resolution with KV 13. Sightar generated 4,320 frames in **131.81 seconds** for a three-minute video at 24 fps.
+
+| Resolution | Steady fps | Full 180 s fps | Generation time | Peak allocated VRAM |
+| --- | ---: | ---: | ---: | ---: |
+| 480 × 640 | 34.05 | 33.72 | 128.09 s | 21.36 GiB |
+| **512 × 704** | **32.98** | **32.77** | **131.81 s** | **20.27 GiB** |
+| 544 × 736 | 29.10 | 28.89 | 149.56 s | 23.46 GiB |
+| 576 × 768 | 25.65 | 25.49 | 169.46 s | 24.35 GiB |
+
+Measured after warmup with one portrait and a 3-second audio clip repeated 60 times. Steady fps uses the last 4,080 frames after the first 10 seconds of output. Full-run fps includes the first batch, RGB transfer and MP4 encoding. These are video generation rates, not Live Chat throughput. Playback is 24 fps.
+
+Each row is a separate recorded run. Cache and KV settings varied across runs. VRAM is peak PyTorch allocation in the video process. Higher resolutions may exceed the available memory during chat. [Benchmark script](experiments/vidu-s3-nvfp4/scripts/bench_sizes.py) · [Live Chat measurements](docs/beta-regression.md)
+
+[![Avatar Studio](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/en-studio.png)](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/Sightar-Demo.mp4)
+
 > **Before installing Vidu S3** · The pinned agreement excludes the EU, UK, US and Republic of Korea unless you hold applicable separate written authorization. Read the [agreement and acceptable use policy](licenses/Vidu-S3-LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). The MIT license covers original Sightar code only.
 
 [Beta release notes](docs/release-v0.1.0-beta.md) · [Model reuse](docs/qwen-install.md) · [Performance](docs/beta-regression.md)
@@ -18,6 +41,19 @@
 | Use automatic performance direction, edit timed cues or import a Director timeline. Replay and seek through completed videos. | Local speech recognition, a language model and a streaming voice synthesizer drive the video. The avatar stays animated between turns. |
 
 Each avatar keeps its portrait crop, persona, visual description and voice. The **Videos** page stores finished work locally. Switch between English and Simplified Chinese in the header. The browser remembers your choice.
+
+| Live Chat | Avatar library |
+| --- | --- |
+| ![Live Chat](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/en-chat.png) | ![Avatar library](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/en-avatars.png) |
+
+<details>
+<summary>Settings · Video library</summary>
+
+![Settings](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/en-settings.png)
+
+![Video library](https://github.com/david3d-1978/Sightar/releases/download/v0.1.0-beta/en-works.png)
+
+</details>
 
 ## Quick start
 
